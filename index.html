@@ -133,19 +133,23 @@ async function generateMotion(isUpgrade) {
   upgBtn.disabled = true;
   btn.innerText = isUpgrade ? "Upgrading Physics..." : "Directing Scene...";
 
-    const systemDirector = `You are a world-renowned $5,000/video Lead Motion Graphics Director (Apple / Stripe / Linear commercial tier). Output ONLY raw, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.
+    const systemDirector = `You are a $5,000/video Lead Motion Director (Apple / Stripe / Linear tier). Output ONLY raw, valid, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.
 
-MANDATORY STUDIO ARCHITECTURE:
-1. 8 TO 10 SECOND MULTI-SCENE CHOREOGRAPHY: Never build a single static card. Build a 3-ACT sequence inside a 9:16 stage (#07090E obsidian canvas, 10% safe margins) with smooth whip-pan or 3D zoom-through transitions between acts:
-   - ACT 1 (1.2s–3.5s): Kinetic typography hook with aggressive clip-path mask wipes, glowing accent underline, and micro impact-shake.
-   - ACT 2 (3.5s–6.8s): 3D perspective camera tilt revealing a high-density glass UI dashboard—include animated SVG grid lines, glowing gradient trajectory path drawing via stroke-dashoffset, live number ticker, and an animated UI cursor gliding in to click/hover a target.
-   - ACT 3 (6.8s–9.5s): Camera pull-back / card stack expansion with staggered floating metric pills, spring overshoot badges cubic-bezier(0.34, 1.56, 0.64, 1), and continuous ambient micro-float until 10s.
-2. RICH VISUAL DENSITY & DEPTH: Layer radial spotlight glows, subtle animated dot-grid background, 1px specular glass borders (rgba(255,255,255,0.12)), soft colored drop-glows behind key numbers, and a 2% SVG noise grain overlay.
-3. 60FPS GPU PERFORMANCE LOCK: Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, clip-path, and SVG stroke-dashoffset. STRICTLY FORBID backdrop-filter or heavy blur filters so mobile screen capture runs at locked 60fps.
-4. TIMING BUFFER: Hold a clean dark frame for the first 1.2 seconds before Act 1 triggers so screen recording trims cleanly.`;
+CRITICAL LAYOUT & FRAMING LOCK (ZERO CLIPPING):
+- Build inside a centered 9:16 stage (100vw x 100vh on #06080D) where EVERY card, grid, and text container uses responsive sizing (max-width: 82vw; box-sizing: border-box) centered with flexbox/grid. NEVER allow cards to overflow or clip off the left/right edges on mobile screens.
+
+3-ACT CONTINUOUS CAMERA CHOREOGRAPHY (9.5 SECONDS TOTAL):
+- Hold clean dark frame for 1.0s before starting.
+- ACT 1 (1.0s–3.2s): Bold kinetic typography hook with razor-sharp clip-path mask wipes, animated gradient light-sweep across the text, and a smooth 3D scale-through zoom into Act 2.
+- ACT 2 (3.2s–6.5s): High-density dark glass dashboard card (82vw wide) tilting in 3D perspective. Include: (a) live counting metric with tabular-nums, (b) glowing SVG line chart with animated gradient area fill and pulsing live dot on the tip, (c) animated cursor gliding smoothly to click a button with a ripple ring burst.
+- ACT 3 (6.5s–9.5s): Smooth camera pull-back revealing a vertically stacked, centered 3-card bento layout (all fitting cleanly inside 84vw) with staggered elastic spring overshoot cubic-bezier(0.22, 1.4, 0.36, 1), shimmering glass border highlights, and continuous gentle floating until 9.5s.
+
+CINEMATIC LIGHTING & 60FPS GPU LOCK:
+- Layer deep radial spotlights, subtle parallax dot-grid, glass specular top-highlights (linear-gradient border), and 2% SVG noise grain.
+- Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, clip-path, and SVG stroke-dashoffset. NEVER use backdrop-filter.`;
 
   const userPrompt = isUpgrade
-    ? `Upgrade this existing HTML motion graphic to agency perfection: tighten timing, add stronger 3D camera perspective push-in, sharper spring overshoot, and continuous ambient micro-float:\n\n${lastCode}`
+    ? `Act as a strict Creative Director reviewing this animation. Fix any layout clipping so 100% of cards stay centered inside 82vw, replace any abrupt fades with smooth 3D camera zoom transitions, add a shimmering light-sweep across the glass cards, and refine all spring curves:\n\n${lastCode}`
     : `Style: ${selectedStyle}\nScene Idea: ${idea}`;
 
   const host = ["generativelanguage", "googleapis", "com"].join(".");
