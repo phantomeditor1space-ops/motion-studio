@@ -134,12 +134,11 @@ async function generateMotion(isUpgrade) {
   btn.innerText = isUpgrade ? "Director Polish Pass..." : "Directing 3-Act Scene...";
 
   const rules = [
-  "You are a $5,000/video Lead Motion Graphics Director creating a 9.5s 60FPS 9:16 commercial.",
-  "CRITICAL LAYOUT & FRAMING LOCK: Build inside a centered 82vw safe stage with text-align center. Never touch screen edges.",
-  "ACT 1 (0.0s-2.8s): Center-aligned kinetic typography hook with clip-path mask wipe, subtle 3D scale push (0.94->1.04), and ambient radial spotlight.",
-  "ACT 2 (2.8s-6.2s): 3D tilted dark glass dashboard (perspective 1000px, rotateX 8deg->0deg) with animated SVG line draw, live counting metric, and CTA button. Place the SVG cursor INSIDE the button wrapper (position: relative; cursor at top: 50%; left: 50%) so it hits dead-center at 4.8s, triggers a button press (scale 0.93) + expanding ring ripple at 5.0s, then exits.",
-  "ACT 3 (6.2s-9.5s): 3 centered stacked bento cards stagger in with spring physics. NEVER freeze static: keep continuous 3D camera micro-parallax tilt, animated SVG sparklines drawing in, a diagonal glass specular light sweep across all 3 cards, and a slow cinematic camera push-in (scale 1.0->1.06) through 9.5s.",
-  "60FPS GPU LOCK: Use only transform, opacity, and clip-path. Strictly NO backdrop-filter blur. Layer radial spotlights and subtle dot-grid background."
+  "You are a $5,000/video After Effects Lead Motion Director creating a 9.5s 60FPS 9:16 commercial.",
+  "LAYOUT & PHYSICS: Center inside an 82vw safe stage. Use snappy agency easing cubic-bezier(0.16, 1, 0.3, 1) with micro-overshoot. GPU-only (transform, opacity, clip-path; NO backdrop-filter).",
+  "ACT 1 (0.0s-2.5s) HERO & MORPH: Bold centered headline with clip-path wipe + soft multi-color edge glow. Below it, an interactive glass search/prompt pill morphs open into 2 staggered option rows as a dead-center SVG cursor taps it with a press scale(0.92) + ripple ring.",
+  "ACT 2 (2.5s-5.8s) 3D CAMERA ZOOM-THROUGH & SELECTION BOX: Camera zooms straight through the hero icon (scale 1->18, opacity 1->0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg->0deg) with animated SVG chart, live counter, and a dashed selection bounding-box with 4 corner handles snapping onto the key metric.",
+  "ACT 3 (5.8s-9.5s) BEAT-CUT MONTAGE & 3D FINALE: Rapid 0.45s center-screen power-word flashes (3 punchy verbs with scale 1.15->1.0 pop), resolving into 3 staggered bento cards with continuous 3D camera parallax tilt, drawing SVG sparklines, and a diagonal glass light sweep through 9.5s."
 ];
   const systemDirector = rules.join("\n");
 
