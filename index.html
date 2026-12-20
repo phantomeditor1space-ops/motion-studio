@@ -3,85 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MotionStudio AI</title>
+<title>MotionStudio Pro</title>
 <style>
-  :root { --bg: #090A0F; --card: #131620; --accent: #6366F1; --text: #F8FAFC; }
+  :root { --bg: #08090D; --card: #12151F; --accent: #6366F1; --text: #F8FAFC; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
-  .header { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
-  .header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, #fff, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px; }
+  .header { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .header h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, #fff, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .header-controls { display: flex; gap: 6px; align-items: center; }
   select, .btn-icon { background: var(--card); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; outline: none; }
-  .panel { width: 100%; max-width: 440px; background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-  .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .preset { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #CBD5E1; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; transition: 0.2s; }
-  .preset.active { background: rgba(99,102,241,0.2); border-color: var(--accent); color: #fff; }
-  textarea { width: 100%; background: #0B0D14; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; padding: 12px; font-size: 14px; resize: none; height: 74px; margin-bottom: 10px; outline: none; }
+  .panel { width: 100%; max-width: 440px; background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .preset { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #CBD5E1; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; transition: 0.2s; }
+  .preset.active { background: rgba(99,102,241,0.22); border-color: var(--accent); color: #fff; }
+  textarea { width: 100%; background: #0A0C12; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; padding: 11px; font-size: 13px; resize: none; height: 72px; margin-bottom: 10px; outline: none; }
   .actions { display: flex; gap: 8px; }
   .btn-primary { flex: 1; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
   .btn-primary:disabled { opacity: 0.5; }
   .stage-wrap { width: 100%; max-width: 440px; aspect-ratio: 9/16; background: #000; border-radius: 18px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.12); }
-  iframe { width: 100%; height: 100%; border: none; background: #0B0D12; }
-  .toolbar { width: 100%; max-width: 440px; display: flex; gap: 8px; margin-top: 12px; }
+  iframe { width: 100%; height: 100%; border: none; background: #06080D; }
+  .toolbar { width: 100%; max-width: 440px; display: flex; gap: 8px; margin-top: 10px; }
   .fullscreen-mode .header, .fullscreen-mode .panel, .fullscreen-mode .toolbar { display: none; }
   .fullscreen-mode { padding: 0; justify-content: center; background: #000; }
   .fullscreen-mode .stage-wrap { max-width: 100vw; height: 100vh; border-radius: 0; border: none; }
   .exit-fs { display: none; position: fixed; bottom: 14px; right: 14px; z-index: 999; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6); border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; }
   .fullscreen-mode .exit-fs { display: block; }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
   .modal.open { display: flex; }
-  .modal-box { background: var(--card); padding: 20px; border-radius: 16px; width: 100%; max-width: 380px; border: 1px solid rgba(255,255,255,0.1); }
-  input { width: 100%; background: #0B0D14; border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 10px; border-radius: 10px; margin: 10px 0; }
+  .modal-box { background: var(--card); padding: 20px; border-radius: 16px; width: 100%; max-width: 380px; border: 1px solid rgba(255,255,255,0.12); }
+  .modal-box label { display: block; font-size: 12px; color: #94A3B8; margin-top: 10px; }
+  input { width: 100%; background: #0A0C12; border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 10px; border-radius: 10px; margin-top: 4px; font-size: 13px; }
 </style>
 </head>
 <body>
-
 <div class="header">
-  <h1>MotionStudio AI</h1>
+  <h1>MotionStudio Pro</h1>
   <div class="header-controls">
-    <select id="modelSelect">
-      <option value="gemini-3.5-flash-lite" selected>3.5 Flash-Lite</option>
-      <option value="gemini-3.8-flash">3.8 Flash</option>
-      <option value="gemini-4-hydrogen">4 Hydrogen</option>
+    <select id="engineSelect">
+      <option value="gemini:gemini-3.8-flash" selected>Gemini 3.8 Flash (Free)</option>
+      <option value="openrouter:qwen/qwen3-coder:free">Qwen3 Coder (Free OR)</option>
+      <option value="openrouter:anthropic/claude-sonnet-4.6">Claude Sonnet ($5K Tier)</option>
     </select>
-    <button class="btn-icon" onclick="toggleSettings()">API Key</button>
+    <button class="btn-icon" onclick="toggleSettings()">Keys</button>
   </div>
 </div>
-
 <div class="panel">
   <div class="presets">
-    <div class="preset active" data-style="SaaS UI & Glass Cards with 3D tilt and glowing borders">SaaS UI Reveal</div>
-    <div class="preset" data-style="Bold Kinetic Typography with fast mask wipes, impact shake, and spotlight glow">Kinetic Text</div>
-    <div class="preset" data-style="Animated Data Chart & Counter Ticker with upward neon curve and ROI badge pop">Data & Charts</div>
-    <div class="preset" data-style="3D Floating Product Feature Cards with virtual camera push-in and parallax depth">3D Camera Push</div>
+    <div class="preset active" data-style="SaaS UI and Glass Bento Cards with 3D tilt, light-sweep borders, and cursor click">SaaS UI Reveal</div>
+    <div class="preset" data-style="Bold Kinetic Typography with razor-sharp clip-path wipes, gradient light sweep, and camera punch">Kinetic Text</div>
+    <div class="preset" data-style="Animated Data Chart and Live Counter Ticker with glowing neon SVG path and spring ROI badge">Data & Charts</div>
+    <div class="preset" data-style="3-Act Commercial Storyboard with continuous 3D camera dolly zoom and floating bento stack">3-Act Commercial</div>
   </div>
-  <textarea id="promptInput" placeholder="Describe your 5-second scene (e.g., Revenue jumped from $10K to $120K in 30 days)..."></textarea>
+  <textarea id="promptInput" placeholder="Describe your 9-second 3-act scene..."></textarea>
   <div class="actions">
     <button class="btn-primary" id="genBtn" onclick="generateMotion(false)">Generate Motion</button>
     <button class="btn-icon" id="upgBtn" onclick="generateMotion(true)" disabled>Pro Upgrade</button>
   </div>
 </div>
-
-<div class="stage-wrap">
-  <iframe id="stage"></iframe>
-</div>
-
+<div class="stage-wrap"><iframe id="stage"></iframe></div>
 <div class="toolbar">
   <button class="btn-icon" style="flex:1" onclick="replayStage()">Replay</button>
   <button class="btn-icon" style="flex:1" onclick="enterFullscreen()">Clean Fullscreen (Record)</button>
 </div>
-
 <button class="exit-fs" onclick="exitFullscreen()">Exit</button>
-
 <div class="modal" id="settingsModal">
   <div class="modal-box">
-    <h3>Google AI Studio API Key</h3>
-    <p style="font-size:12px;color:#94A3B8;margin-top:4px;">Saved privately on your phone's browser.</p>
-    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
-    <button class="btn-primary" style="width:100%" onclick="saveKey()">Save Key</button>
+    <h3>API Keys (Stored Locally)</h3>
+    <label>Google AI Studio Key (For Free Gemini)</label>
+    <input type="password" id="geminiKeyInput" placeholder="AIzaSy...">
+    <label>OpenRouter Key (For Qwen3 Free & Claude)</label>
+    <input type="password" id="orKeyInput" placeholder="sk-or-v1-...">
+    <button class="btn-primary" style="width:100%;margin-top:14px" onclick="saveKeys()">Save Keys</button>
   </div>
 </div>
-
 <script>
 let selectedStyle = document.querySelector('.preset.active').dataset.style;
 let lastCode = "";
@@ -95,101 +89,101 @@ document.querySelectorAll('.preset').forEach(btn => {
 });
 
 function toggleSettings() {
-  document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_key') || '';
+  document.getElementById('geminiKeyInput').value = localStorage.getItem('gemini_key') || '';
+  document.getElementById('orKeyInput').value = localStorage.getItem('or_key') || '';
   document.getElementById('settingsModal').classList.toggle('open');
 }
 
-function saveKey() {
-  localStorage.setItem('gemini_key', document.getElementById('apiKeyInput').value.trim());
+function saveKeys() {
+  localStorage.setItem('gemini_key', document.getElementById('geminiKeyInput').value.replace(/\s+/g, ''));
+  localStorage.setItem('or_key', document.getElementById('orKeyInput').value.replace(/\s+/g, ''));
   toggleSettings();
 }
 
-function replayStage() {
-  if (lastCode) {
-    document.getElementById('stage').srcdoc = lastCode;
-  }
-}
+function replayStage() { if (lastCode) document.getElementById('stage').srcdoc = lastCode; }
+function enterFullscreen() { document.body.classList.add('fullscreen-mode'); setTimeout(replayStage, 200); }
+function exitFullscreen() { document.body.classList.remove('fullscreen-mode'); }
 
-function enterFullscreen() {
-  document.body.classList.add('fullscreen-mode');
-  setTimeout(replayStage, 200);
-}
-
-function exitFullscreen() {
-  document.body.classList.remove('fullscreen-mode');
+function cleanHtmlResponse(raw) {
+  const fence = String.fromCharCode(96, 96, 96);
+  let out = raw.trim();
+  if (out.startsWith(fence + "html")) out = out.slice(fence.length + 4);
+  else if (out.startsWith(fence)) out = out.slice(fence.length);
+  if (out.endsWith(fence)) out = out.slice(0, -fence.length);
+  return out.trim();
 }
 
 async function generateMotion(isUpgrade) {
-  const key = localStorage.getItem('gemini_key');
-  if (!key) return toggleSettings();
-  
+  const engineVal = document.getElementById('engineSelect').value;
+  const splitIdx = engineVal.indexOf(":");
+  const provider = engineVal.slice(0, splitIdx);
+  const model = engineVal.slice(splitIdx + 1);
+  const geminiKey = localStorage.getItem('gemini_key');
+  const orKey = localStorage.getItem('or_key');
+
+  if (provider === "gemini" && !geminiKey) return toggleSettings();
+  if (provider === "openrouter" && !orKey) return toggleSettings();
+
   const idea = document.getElementById('promptInput').value.trim();
   if (!idea && !isUpgrade) return alert("Enter a scene idea first!");
 
-  const model = document.getElementById('modelSelect').value;
   const btn = document.getElementById('genBtn');
   const upgBtn = document.getElementById('upgBtn');
   btn.disabled = true;
   upgBtn.disabled = true;
-  btn.innerText = isUpgrade ? "Upgrading Physics..." : "Directing Scene...";
+  btn.innerText = isUpgrade ? "Director Polish Pass..." : "Directing 3-Act Scene...";
 
-    const systemDirector = `You are a $5,000/video Lead Motion Director (Apple / Stripe / Linear tier). Output ONLY raw, valid, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.
-
-CRITICAL LAYOUT & FRAMING LOCK (ZERO CLIPPING):
-- Build inside a centered 9:16 stage (100vw x 100vh on #06080D) where EVERY card, grid, and text container uses responsive sizing (max-width: 82vw; box-sizing: border-box) centered with flexbox/grid. NEVER allow cards to overflow or clip off the left/right edges on mobile screens.
-
-3-ACT CONTINUOUS CAMERA CHOREOGRAPHY (9.5 SECONDS TOTAL):
-- Hold clean dark frame for 1.0s before starting.
-- ACT 1 (1.0s–3.2s): Bold kinetic typography hook with razor-sharp clip-path mask wipes, animated gradient light-sweep across the text, and a smooth 3D scale-through zoom into Act 2.
-- ACT 2 (3.2s–6.5s): High-density dark glass dashboard card (82vw wide) tilting in 3D perspective. Include: (a) live counting metric with tabular-nums, (b) glowing SVG line chart with animated gradient area fill and pulsing live dot on the tip, (c) animated cursor gliding smoothly to click a button with a ripple ring burst.
-- ACT 3 (6.5s–9.5s): Smooth camera pull-back revealing a vertically stacked, centered 3-card bento layout (all fitting cleanly inside 84vw) with staggered elastic spring overshoot cubic-bezier(0.22, 1.4, 0.36, 1), shimmering glass border highlights, and continuous gentle floating until 9.5s.
-
-CINEMATIC LIGHTING & 60FPS GPU LOCK:
-- Layer deep radial spotlights, subtle parallax dot-grid, glass specular top-highlights (linear-gradient border), and 2% SVG noise grain.
-- Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, clip-path, and SVG stroke-dashoffset. NEVER use backdrop-filter.`;
+  const rules = [
+    "You are a $5,000/video Lead Motion Graphics Director (Apple / Stripe / Linear tier). Output ONLY raw, valid, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.",
+    "CRITICAL LAYOUT & FRAMING LOCK: Build inside a centered 9:16 stage (100vw x 100vh on #06080D) where EVERY card, grid, and text block uses responsive sizing (max-width: 82vw; box-sizing: border-box) centered with flexbox/grid. NEVER allow cards to overflow off the left or right screen edges.",
+    "3-ACT CONTINUOUS CAMERA CHOREOGRAPHY (9.5 SECONDS): Hold clean dark frame for 1.0s before starting.",
+    "ACT 1 (1.0s-3.2s): Bold kinetic typography hook with razor-sharp clip-path mask wipes, animated gradient light-sweep across text, and smooth 3D scale-through zoom into Act 2.",
+    "ACT 2 (3.2s-6.5s): High-density dark glass dashboard card (82vw wide) tilting in 3D perspective with live counting metric (tabular-nums), glowing SVG line chart with gradient fill and pulsing tip dot, and an animated white cursor gliding smoothly to click a button with a ripple burst.",
+    "ACT 3 (6.5s-9.5s): Smooth camera pull-back revealing a vertically stacked, centered 3-card bento layout (fitting cleanly inside 84vw) with staggered elastic spring overshoot cubic-bezier(0.22, 1.4, 0.36, 1), shimmering glass border highlights, and gentle continuous floating until 9.5s.",
+    "60FPS GPU LOCK: Layer radial spotlights, subtle dot-grid, glass top-highlights, and 2% SVG noise grain. Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, clip-path, and SVG stroke-dashoffset. NEVER use backdrop-filter."
+  ];
+  const systemDirector = rules.join("\n");
 
   const userPrompt = isUpgrade
-    ? `Act as a strict Creative Director reviewing this animation. Fix any layout clipping so 100% of cards stay centered inside 82vw, replace any abrupt fades with smooth 3D camera zoom transitions, add a shimmering light-sweep across the glass cards, and refine all spring curves:\n\n${lastCode}`
-    : `Style: ${selectedStyle}\nScene Idea: ${idea}`;
-
-    const host = ["generativelanguage", "googleapis", "com"].join(".");
-  const fallbackOrder = [model, "gemini-3.8-flash", "gemini-3.5-flash-lite"];
-  const modelsToTry = [...new Set(fallbackOrder)];
+    ? "Act as a strict Creative Director reviewing this animation. Fix any layout clipping so 100% of cards stay centered inside 82vw, replace abrupt fades with smooth 3D camera zoom transitions, add a shimmering light-sweep across glass cards, and refine spring physics:\n\n" + lastCode
+    : "Style: " + selectedStyle + "\nScene Idea: " + idea;
 
   try {
     let html = "";
-    let lastError = null;
-
-    for (const currentModel of modelsToTry) {
-      btn.innerText = isUpgrade
-        ? `Upgrading (${currentModel.replace("gemini-", "")})...`
-        : `Directing (${currentModel.replace("gemini-", "")})...`;
-
-      const endpoint = "https://" + host + "/v1beta/models/" + currentModel + ":generateContent?key=" + encodeURIComponent(key);
-
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemDirector }] },
-            contents: [{ parts: [{ text: userPrompt }] }]
-          })
-        });
-        const data = await res.json();
-        if (data.candidates && data.candidates[0]) {
-          html = data.candidates[0].content.parts[0].text;
-          break;
-        }
-        lastError = new Error(data.error?.message || "Model busy");
-      } catch (err) {
-        lastError = err;
-      }
+    if (provider === "gemini") {
+      const host = ["generativelanguage", "googleapis", "com"].join(".");
+      const endpoint = "https://" + host + "/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(geminiKey);
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemDirector }] },
+          contents: [{ parts: [{ text: userPrompt }] }]
+        })
+      });
+      const data = await res.json();
+      const cand = data.candidates && data.candidates.at(0);
+      const part = cand && cand.content && cand.content.parts && cand.content.parts.at(0);
+      if (!part) throw new Error(data.error?.message || "Gemini model busy—try switching dropdown.");
+      html = part.text;
+    } else {
+      const orHost = ["openrouter", "ai"].join(".");
+      const orEndpoint = "https://" + orHost + "/api/v1/chat/completions";
+      const res = await fetch(orEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + orKey },
+        body: JSON.stringify({
+          model: model,
+          messages: [{ role: "system", content: systemDirector }, { role: "user", content: userPrompt }]
+        })
+      });
+      const data = await res.json();
+      const choice = data.choices && data.choices.at(0);
+      if (!choice || !choice.message) throw new Error(data.error?.message || "OpenRouter API error.");
+      html = choice.message.content;
     }
 
-    if (!html) throw lastError || new Error("All models busy right now.");
-
-    html = html.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
+    html = cleanHtmlResponse(html);
     lastCode = html;
     document.getElementById('stage').srcdoc = html;
     upgBtn.disabled = false;
@@ -201,7 +195,6 @@ CINEMATIC LIGHTING & 60FPS GPU LOCK:
     btn.innerText = "Generate Motion";
   }
 }
-}
 </script>
 </body>
-</html> 
+</html>
