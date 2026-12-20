@@ -80,130 +80,141 @@
   </div>
 </div>
 <script>
-let selectedStyle = document.querySelector('.preset.active').dataset.style;
-let lastCode = "";
+document.addEventListener('DOMContentLoaded', function() {
+  let selectedStyle = 'SaaS UI Reveal';
+  let lastCode = '';
 
-document.querySelectorAll('.preset').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.preset').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    selectedStyle = b.dataset.style;
-  };
-});
-
-function toggleSettings() {
-  const m = document.getElementById('settingsModal');
-  m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-}
-
-function saveKeys() {
-  localStorage.setItem('gemini_key', document.getElementById('geminiKeyInput').value.trim());
-  localStorage.setItem('or_key', document.getElementById('orKeyInput').value.trim());
-  toggleSettings();
-}
-
-window.onload = () => {
-  document.getElementById('geminiKeyInput').value = localStorage.getItem('gemini_key') || '';
-  document.getElementById('orKeyInput').value = localStorage.getItem('or_key') || '';
-};
-
-function replayMotion() {
-  const f = document.getElementById('stage');
-  if (lastCode) f.srcdoc = lastCode;
-}
-
-function enterFullscreen() { document.body.classList.add('fs'); }
-function exitFullscreen() { document.body.classList.remove('fs'); }
-
-function cleanHtmlResponse(raw) {
-  return raw.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-}
-
-async function generateMotion(isUpgrade = false) {
-  const val = document.getElementById('modelSelect').value;
-  const idx = val.indexOf(':');
-  const provider = val.slice(0, idx);
-  const model = val.slice(idx + 1);
-  const gemKey = localStorage.getItem('gemini_key');
-  const orKey = localStorage.getItem('or_key');
-
-  if (provider === 'gemini' && !gemKey) return toggleSettings();
-  if (provider === 'openrouter' && !orKey) return toggleSettings();
-
-  const idea = document.getElementById('promptInput').value.trim();
-  if (!idea && !isUpgrade) return alert('Enter a scene idea first.');
-
-  const btn = document.getElementById('genBtn');
+  const gemInput = document.getElementById('geminiKeyInput');
+  const orInput = document.getElementById('orKeyInput');
+  const modal = document.getElementById('settingsModal');
+  const genBtn = document.getElementById('genBtn');
   const upgBtn = document.getElementById('upgBtn');
-  btn.disabled = true;
-  upgBtn.disabled = true;
-  btn.innerText = isUpgrade ? 'Director Polish Pass...' : 'Directing 3-Act Scene...';
+  const stage = document.getElementById('stage');
 
-  const rules = [
-    'You are a $5,000 Lead Motion Graphics Director creating a single self-contained HTML/CSS/SVG 9.5s 60FPS 9:16 commercial.',
-    'LAYOUT: Center all elements inside an 82vw safe stage. Use easing cubic-bezier(0.16, 1, 0.3, 1). GPU-only (transform, opacity, clip-path; NO backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.',
-    'ACT 1 (0.0s-2.5s): Bold centered headline with clip-path wipe and soft radial edge glow. Below it, a glass prompt bar morphs open into 2 option rows as a dead-center SVG cursor taps it with scale(0.92) + ripple ring.',
-    'ACT 2 (2.5s-5.8s): Camera zooms straight through the hero icon (scale 1 to 18, opacity 1 to 0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg to 0deg) with animated SVG chart, live counter, and a dashed selection box with 4 corner handles.',
-    'ACT 3 (5.8s-9.5s): Rapid 0.45s center-screen power-word flashes (3 verbs with scale 1.15 to 1.0 pop), resolving into 3 staggered bento cards with continuous 3D parallax tilt, drawing SVG sparklines, and a diagonal light sweep through 9.5s.'
-  ];
-  const systemDirector = rules.join('\n');
+  gemInput.value = localStorage.getItem('gemini_key') || '';
+  orInput.value = localStorage.getItem('or_key') || '';
 
-  const userPrompt = isUpgrade
-    ? 'Act as a strict Creative Director reviewing this HTML animation. Fix any off-center cursor, add sharper SVG micro-details, smoother 3D camera transitions, and richer lighting while keeping 82vw safe bounds and 9.5s 60fps GPU-only CSS:\n\n' + lastCode
-    : 'Style: ' + selectedStyle + '\nScene Idea: ' + idea;
+  document.querySelectorAll('.preset').forEach(function(b) {
+    b.addEventListener('click', function() {
+      document.querySelectorAll('.preset').forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      selectedStyle = b.dataset.style;
+    });
+  });
 
-  try {
-    let html = '';
-    if (provider === 'gemini') {
-      const gBase = ['https://generativelanguage', 'googleapis', 'com/v1beta/models/'].join('.');
-      const endpoint = gBase + model + ':generateContent?key=' + gemKey;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemDirector }] },
-          contents: [{ parts: [{ text: userPrompt }] }]
-        })
-      });
-      const data = await res.json();
-      const firstCand = data.candidates && data.candidates.shift();
-      const firstPart = firstCand && firstCand.content && firstCand.content.parts && firstCand.content.parts.shift();
-      if (!firstPart) throw new Error((data.error && data.error.message) || 'Gemini API error.');
-      html = firstPart.text;
-    } else {
-      const oBase = ['https://openrouter', 'ai/api/v1/chat/completions'].join('.');
-      const res = await fetch(oBase, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + orKey
-        },
-        body: JSON.stringify({
-          model: model,
-          messages: [
-            { role: 'system', content: systemDirector },
-            { role: 'user', content: userPrompt }
-          ]
-        })
-      });
-      const data = await res.json();
-      const firstChoice = data.choices && data.choices.shift();
-      if (!firstChoice || !firstChoice.message) throw new Error((data.error && data.error.message) || 'OpenRouter API error.');
-      html = firstChoice.message.content;
-    }
+  document.getElementById('keysBtn').addEventListener('click', function() {
+    modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+  });
 
-    html = cleanHtmlResponse(html);
-    lastCode = html;
-    document.getElementById('stage').srcdoc = html;
-    upgBtn.disabled = false;
-  } catch (e) {
-    alert('Error: ' + e.message);
-    if (lastCode) upgBtn.disabled = false;
-  } finally {
-    btn.disabled = false;
-    btn.innerText = 'Generate Motion';
+  document.getElementById('saveKeysBtn').addEventListener('click', function() {
+    localStorage.setItem('gemini_key', gemInput.value.trim());
+    localStorage.setItem('or_key', orInput.value.trim());
+    modal.style.display = 'none';
+  });
+
+  document.getElementById('replayBtn').addEventListener('click', function() {
+    if (lastCode) stage.srcdoc = lastCode;
+  });
+
+  document.getElementById('fsBtn').addEventListener('click', function() {
+    document.body.classList.add('fs');
+  });
+
+  document.getElementById('exitFsBtn').addEventListener('click', function() {
+    document.body.classList.remove('fs');
+  });
+
+  function cleanHtmlResponse(raw) {
+    return raw.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
   }
-}
+
+  async function runMotion(isUpgrade) {
+    const val = document.getElementById('modelSelect').value;
+    const idx = val.indexOf(':');
+    const provider = val.slice(0, idx);
+    const model = val.slice(idx + 1);
+    const gemKey = localStorage.getItem('gemini_key');
+    const orKey = localStorage.getItem('or_key');
+
+    if (provider === 'gemini' && !gemKey) { modal.style.display = 'flex'; return; }
+    if (provider === 'openrouter' && !orKey) { modal.style.display = 'flex'; return; }
+
+    const idea = document.getElementById('promptInput').value.trim();
+    if (!idea && !isUpgrade) { alert('Enter a scene idea first.'); return; }
+
+    genBtn.disabled = true;
+    upgBtn.disabled = true;
+    genBtn.innerText = isUpgrade ? 'Director Polish Pass...' : 'Directing 3-Act Scene...';
+
+    const rules = [
+      'You are a $5,000 Lead Motion Graphics Director creating a single self-contained HTML/CSS/SVG 9.5s 60FPS 9:16 commercial.',
+      'LAYOUT: Center all elements inside an 82vw safe stage. Use easing cubic-bezier(0.16, 1, 0.3, 1). GPU-only (transform, opacity, clip-path; NO backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.',
+      'ACT 1 (0.0s-2.5s): Bold centered headline with clip-path wipe and soft radial edge glow. Below it, a glass prompt bar morphs open into 2 option rows as a dead-center SVG cursor taps it with scale(0.92) + ripple ring.',
+      'ACT 2 (2.5s-5.8s): Camera zooms straight through the hero icon (scale 1 to 18, opacity 1 to 0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg to 0deg) with animated SVG chart, live counter, and a dashed selection box with 4 corner handles.',
+      'ACT 3 (5.8s-9.5s): Rapid 0.45s center-screen power-word flashes (3 verbs with scale 1.15 to 1.0 pop), resolving into 3 staggered bento cards with continuous 3D parallax tilt, drawing SVG sparklines, and a diagonal light sweep through 9.5s.'
+    ];
+    const systemDirector = rules.join('\n');
+
+    const userPrompt = isUpgrade
+      ? 'Act as a strict Creative Director reviewing this HTML animation. Fix any off-center cursor, add sharper SVG micro-details, smoother 3D camera transitions, and richer lighting while keeping 82vw safe bounds and 9.5s 60fps GPU-only CSS:\n\n' + lastCode
+      : 'Style: ' + selectedStyle + '\nScene Idea: ' + idea;
+
+    try {
+      let html = '';
+      if (provider === 'gemini') {
+        const gBase = ['https://generativelanguage', 'googleapis', 'com/v1beta/models/'].join('.');
+        const endpoint = gBase + model + ':generateContent?key=' + gemKey;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemDirector }] },
+            contents: [{ parts: [{ text: userPrompt }] }]
+          })
+        });
+        const data = await res.json();
+        const firstCand = data.candidates && data.candidates.shift();
+        const firstPart = firstCand && firstCand.content && firstCand.content.parts && firstCand.content.parts.shift();
+        if (!firstPart) throw new Error((data.error && data.error.message) || 'Gemini API error.');
+        html = firstPart.text;
+      } else {
+        const oBase = ['https://openrouter', 'ai/api/v1/chat/completions'].join('.');
+        const res = await fetch(oBase, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + orKey
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              { role: 'system', content: systemDirector },
+              { role: 'user', content: userPrompt }
+            ]
+          })
+        });
+        const data = await res.json();
+        const firstChoice = data.choices && data.choices.shift();
+        if (!firstChoice || !firstChoice.message) throw new Error((data.error && data.error.message) || 'OpenRouter API error.');
+        html = firstChoice.message.content;
+      }
+
+      html = cleanHtmlResponse(html);
+      lastCode = html;
+      stage.srcdoc = html;
+      upgBtn.disabled = false;
+    } catch (e) {
+      alert('Error: ' + e.message);
+      if (lastCode) upgBtn.disabled = false;
+    } finally {
+      genBtn.disabled = false;
+      genBtn.innerText = 'Generate Motion';
+    }
+  }
+
+  genBtn.addEventListener('click', function() { runMotion(false); });
+  upgBtn.addEventListener('click', function() { runMotion(true); });
+});
 </script>
 </body>
 </html>
