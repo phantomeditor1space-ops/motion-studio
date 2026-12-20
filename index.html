@@ -152,7 +152,8 @@ async function generateMotion(isUpgrade = false) {
   try {
     let html = '';
     if (provider === 'gemini') {
-      const endpoint = 'https://googleapis.com' + model + ':generateContent?key=' + gemKey;
+      const gBase = ['https://generativelanguage', 'googleapis', 'com/v1beta/models/'].join('.');
+      const endpoint = gBase + model + ':generateContent?key=' + gemKey;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -162,11 +163,13 @@ async function generateMotion(isUpgrade = false) {
         })
       });
       const data = await res.json();
-      const part = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
-      if (!part) throw new Error(data.error?.message || 'Gemini API error.');
-      html = part.text;
+      const firstCand = data.candidates && data.candidates.shift();
+      const firstPart = firstCand && firstCand.content && firstCand.content.parts && firstCand.content.parts.shift();
+      if (!firstPart) throw new Error((data.error && data.error.message) || 'Gemini API error.');
+      html = firstPart.text;
     } else {
-      const res = await fetch('https://openrouter.ai', {
+      const oBase = ['https://openrouter', 'ai/api/v1/chat/completions'].join('.');
+      const res = await fetch(oBase, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -181,9 +184,9 @@ async function generateMotion(isUpgrade = false) {
         })
       });
       const data = await res.json();
-      const choice = data.choices && data.choices[0];
-      if (!choice || !choice.message) throw new Error(data.error?.message || 'OpenRouter API error.');
-      html = choice.message.content;
+      const firstChoice = data.choices && data.choices.shift();
+      if (!firstChoice || !firstChoice.message) throw new Error((data.error && data.error.message) || 'OpenRouter API error.');
+      html = firstChoice.message.content;
     }
 
     html = cleanHtmlResponse(html);
