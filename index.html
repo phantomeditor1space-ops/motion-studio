@@ -24,11 +24,12 @@
   .stage-wrap { width: 100%; aspect-ratio: 9/16; max-height: 62vh; background: #07090D; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative; }
   iframe { width: 100%; height: 100%; border: none; display: block; }
   .toolbar { display: flex; gap: 8px; }
-  .exit-fs { display: none; position: fixed; bottom: 16px; right: 16px; z-index: 9999; background: rgba(15,23,42,0.85); color: #fff; padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; }
+  .fs-controls { display: none; position: fixed; bottom: 16px; right: 16px; z-index: 9999; gap: 8px; }
+  .fs-pill { background: rgba(15,23,42,0.85); color: #fff; padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); font-size: 12px; font-weight: 600; cursor: pointer; }
   body.fs .header, body.fs .panel, body.fs .toolbar { display: none; }
   body.fs { padding: 0; background: #000; }
   body.fs .stage-wrap { position: fixed; inset: 0; width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; z-index: 9990; }
-  body.fs .exit-fs { display: block; }
+  body.fs .fs-controls { display: flex; }
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; align-items: center; justify-content: center; padding: 20px; }
   .modal-box { background: #141821; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
   .modal-box label { font-size: 12px; color: #94A3B8; }
@@ -67,7 +68,10 @@
   <button class="btn-icon" id="replayBtn" type="button" style="flex:1">Replay</button>
   <button class="btn-icon" id="fsBtn" type="button" style="flex:1">Clean Fullscreen (Record)</button>
 </div>
-<button class="exit-fs" id="exitFsBtn" type="button">Exit</button>
+<div class="fs-controls">
+  <button class="fs-pill" id="fsReplayBtn" type="button">Replay 0s</button>
+  <button class="fs-pill" id="exitFsBtn" type="button">Exit</button>
+</div>
 
 <div class="modal" id="settingsModal">
   <div class="modal-box">
@@ -112,9 +116,12 @@ document.addEventListener('DOMContentLoaded', function() {
     modal.style.display = 'none';
   });
 
-  document.getElementById('replayBtn').addEventListener('click', function() {
+  function triggerReplay() {
     if (lastCode) stage.srcdoc = lastCode;
-  });
+  }
+
+  document.getElementById('replayBtn').addEventListener('click', triggerReplay);
+  document.getElementById('fsReplayBtn').addEventListener('click', triggerReplay);
 
   document.getElementById('fsBtn').addEventListener('click', function() {
     document.body.classList.add('fs');
@@ -144,21 +151,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     genBtn.disabled = true;
     upgBtn.disabled = true;
-    genBtn.innerText = isUpgrade ? 'Director Polish Pass...' : 'Directing 3-Act Scene...';
+    genBtn.innerText = isUpgrade ? 'Director Polish Pass...' : 'Directing $5K Scene...';
 
-        const rules = [
-      'You are a $5,000 Lead Motion Graphics Director creating a single self-contained HTML/CSS/SVG 9.5s 60FPS 9:16 commercial.',
-      'STRICT TIMELINE & NO-OVERLAP RULE: Wrap Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully exit (opacity: 0, scale: 0.94, visibility: hidden) 0.2s BEFORE the next Act enters—ZERO cross-act overlap.',
-      'SEQUENTIAL 1-2-3-4 CASCADE RULE: Never animate multiple items simultaneously. Whenever 2+ rows, cards, badges, or words appear, stagger them strictly in 1 -> 2 -> 3 -> 4 order using 0.14s animation-delay increments with matching cubic-bezier(0.16, 1, 0.3, 1) upward slide + scale.',
-      'EXACT POINTER TIP LOCK: Place the SVG cursor inside the target pill (position: relative) at left: 50%; top: 50% with transform: translate(-4px, -4px) so the exact arrow tip hits dead-center on the text, presses scale(0.92) with a ripple ring, and exits before Act 2.',
-      'ACT 1 (0.0s-2.6s): Centered headline wipe + radial glow, then glass prompt bar morphing open into 2 staggered rows (1 -> 2) with dead-center cursor tap.',
-      'ACT 2 (2.6s-5.8s): Crisp 3D star zoom-through (scale 1->18) into a 3D tilted dashboard (rotateX 10deg->0deg) with live counter, animated SVG chart, and dashed selection box + 4 corner handles.',
-      'ACT 3 (5.8s-9.5s): Sequential 0.4s beat-cut verbs (1 -> 2 -> 3, each clearing before the next), followed by 3 bento cards cascading in 1 -> 2 -> 3 order with continuous 3D parallax tilt and diagonal light sweep through 9.5s. 82vw safe stage, GPU-only (NO backdrop-filter).'
+    const rules = [
+      'You are a $5,000/video After Effects Lead Motion Director creating a single self-contained HTML/CSS/SVG 9.5s 60FPS 9:16 commercial.',
+      'STRICT NO-OVERLAP TIMELINE: Wrap Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage layers. Each Act MUST fully exit (opacity: 0; scale: 0.94; visibility: hidden) 0.2s BEFORE the next Act enters—ZERO cross-act bleeding.',
+      'SEQUENTIAL 1-2-3-4 CASCADE RULE: Never pop multiple objects together. Whenever 2+ rows, cards, badges, sparklines, or words appear, animate them strictly one-by-one in 1 -> 2 -> 3 -> 4 sequence using 0.14s animation-delay increments with cubic-bezier(0.16, 1, 0.3, 1) upward glide + scale.',
+      'EXACT POINTER TIP LOCK: Place the SVG cursor INSIDE the target pill/button (position: relative) at left: 50%; top: 50% with transform: translate(-3px, -3px) so the exact arrow tip lands dead-center on the label, presses scale(0.92) with an expanding ripple ring, and exits cleanly before Act 2.',
+      'ACT 1 (0.0s-2.6s): Centered kinetic headline wipe + radial ambient glow, then glass prompt bar morphing open into sequential rows (1 -> 2) with dead-center cursor tap.',
+      'ACT 2 (2.6s-5.8s): Crisp 3D star zoom-through (scale 1->18, opacity 1->0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg->0deg) with live number counter, animated SVG chart draw, and dashed selection bounding-box with 4 corner handles.',
+      'ACT 3 (5.8s-9.5s): Sequential 0.4s beat-cut power words (1 -> 2 -> 3, each clearing before the next), resolving into 3 bento cards cascading in 1 -> 2 -> 3 order with continuous 3D camera parallax tilt, drawing sparklines, and diagonal glass specular sweep through 9.5s.',
+      'SAFE STAGE & 60FPS LOCK: Keep all content centered inside an 82vw safe stage. Use ONLY GPU-accelerated properties (transform, opacity, clip-path; strictly NO backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.'
     ];
     const systemDirector = rules.join('\n');
 
     const userPrompt = isUpgrade
-      ? 'Act as a strict Creative Director reviewing this HTML animation. Fix any off-center cursor, add sharper SVG micro-details, smoother 3D camera transitions, and richer lighting while keeping 82vw safe bounds and 9.5s 60fps GPU-only CSS:\n\n' + lastCode
+      ? 'Act as a strict $5K Creative Director auditing this HTML animation. Eliminate any cross-act overlap, ensure every multi-item group animates strictly in 1 -> 2 -> 3 -> 4 sequential order, verify the cursor tip hits dead-center (50%, 50%), and enrich the 3D lighting and SVG polish within 82vw safe bounds and 9.5s 60fps GPU-only CSS:\n\n' + lastCode
       : 'Style: ' + selectedStyle + '\nScene Idea: ' + idea;
 
     try {
