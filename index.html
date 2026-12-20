@@ -152,23 +152,43 @@ CINEMATIC LIGHTING & 60FPS GPU LOCK:
     ? `Act as a strict Creative Director reviewing this animation. Fix any layout clipping so 100% of cards stay centered inside 82vw, replace any abrupt fades with smooth 3D camera zoom transitions, add a shimmering light-sweep across the glass cards, and refine all spring curves:\n\n${lastCode}`
     : `Style: ${selectedStyle}\nScene Idea: ${idea}`;
 
-  const host = ["generativelanguage", "googleapis", "com"].join(".");
-const endpoint = "https://" + host + "/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
+  const fallbackOrder = [model, "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const modelsToTry = [...new Set(fallbackOrder)];
 
   try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemDirector }] },
-        contents: [{ parts: [{ text: userPrompt }] }]
-      })
-    });
-    const data = await res.json();
-    if (!data.candidates || !data.candidates[0]) {
-      throw new Error(data.error?.message || "No response from Gemini API");
+    let html = "";
+    let lastError = null;
+
+    for (const currentModel of modelsToTry) {
+      btn.innerText = isUpgrade
+        ? `Upgrading (${currentModel.replace("gemini-", "")})...`
+        : `Directing (${currentModel.replace("gemini-", "")})...`;
+
+      const endpoint = "https://" + host + "/v1beta/models/" + currentModel + ":generateContent?key=" + encodeURIComponent(key);
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemDirector }] },
+            contents: [{ parts: [{ text: userPrompt }] }]
+          })
+        });
+        const data = await res.json();
+        if (data.candidates && data.candidates[0]) {
+          html = data.candidates[0].content.parts[0].text;
+          break;
+        }
+        lastError = new Error(data.error?.message || "Model busy");
+      } catch (err) {
+        lastError = err;
+      }
     }
-    let html = data.candidates[0].content.parts[0].text;
+
+    if (!html) throw lastError || new Error("All models busy right now.");
+
     html = html.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
     lastCode = html;
     document.getElementById('stage').srcdoc = html;
@@ -180,6 +200,7 @@ const endpoint = "https://" + host + "/v1beta/models/" + model + ":generateConte
     btn.disabled = false;
     btn.innerText = "Generate Motion";
   }
+}
 }
 </script>
 </body>
