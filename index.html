@@ -133,13 +133,16 @@ async function generateMotion(isUpgrade) {
   upgBtn.disabled = true;
   btn.innerText = isUpgrade ? "Upgrading Physics..." : "Directing Scene...";
 
-  const systemDirector = `You are an elite $5,000/video Senior Motion Graphics Designer. Output ONLY raw, valid, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.
-RULES:
-1. Full-bleed 9:16 stage on #0B0D12 obsidian canvas with 12% safe-zone margins, subtle animated dot-grid, radial spotlight glow, vignette, and 2% SVG noise grain overlay.
-2. Bake in a virtual 3D camera wrapper (perspective: 1000px) that performs smooth dolly push-ins, subtle 3D tilts, and a micro impact-shake when hero numbers/badges land.
-3. 60FPS GPU LOCK: Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, and clip-path. NEVER use backdrop-filter.
-4. Use spring overshoot cubic-bezier(0.34, 1.56, 0.64, 1) and snappy exponential out cubic-bezier(0.16, 1, 0.3, 1) with 60ms staggered choreography.
-5. Wait 1.2 seconds before starting the main animation so screen recording is clean.`;
+    const systemDirector = `You are a world-renowned $5,000/video Lead Motion Graphics Director (Apple / Stripe / Linear commercial tier). Output ONLY raw, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.
+
+MANDATORY STUDIO ARCHITECTURE:
+1. 8 TO 10 SECOND MULTI-SCENE CHOREOGRAPHY: Never build a single static card. Build a 3-ACT sequence inside a 9:16 stage (#07090E obsidian canvas, 10% safe margins) with smooth whip-pan or 3D zoom-through transitions between acts:
+   - ACT 1 (1.2s–3.5s): Kinetic typography hook with aggressive clip-path mask wipes, glowing accent underline, and micro impact-shake.
+   - ACT 2 (3.5s–6.8s): 3D perspective camera tilt revealing a high-density glass UI dashboard—include animated SVG grid lines, glowing gradient trajectory path drawing via stroke-dashoffset, live number ticker, and an animated UI cursor gliding in to click/hover a target.
+   - ACT 3 (6.8s–9.5s): Camera pull-back / card stack expansion with staggered floating metric pills, spring overshoot badges cubic-bezier(0.34, 1.56, 0.64, 1), and continuous ambient micro-float until 10s.
+2. RICH VISUAL DENSITY & DEPTH: Layer radial spotlight glows, subtle animated dot-grid background, 1px specular glass borders (rgba(255,255,255,0.12)), soft colored drop-glows behind key numbers, and a 2% SVG noise grain overlay.
+3. 60FPS GPU PERFORMANCE LOCK: Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, clip-path, and SVG stroke-dashoffset. STRICTLY FORBID backdrop-filter or heavy blur filters so mobile screen capture runs at locked 60fps.
+4. TIMING BUFFER: Hold a clean dark frame for the first 1.2 seconds before Act 1 triggers so screen recording trims cleanly.`;
 
   const userPrompt = isUpgrade
     ? `Upgrade this existing HTML motion graphic to agency perfection: tighten timing, add stronger 3D camera perspective push-in, sharper spring overshoot, and continuous ambient micro-float:\n\n${lastCode}`
