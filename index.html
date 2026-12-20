@@ -145,7 +145,8 @@ RULES:
     ? `Upgrade this existing HTML motion graphic to agency perfection: tighten timing, add stronger 3D camera perspective push-in, sharper spring overshoot, and continuous ambient micro-float:\n\n${lastCode}`
     : `Style: ${selectedStyle}\nScene Idea: ${idea}`;
 
-  const endpoint = "https://googleapis.com" + model + ":generateContent?key=" + encodeURIComponent(key);
+  const host = ["generativelanguage", "googleapis", "com"].join(".");
+const endpoint = "https://" + host + "/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
 
   try {
     const res = await fetch(endpoint, {
