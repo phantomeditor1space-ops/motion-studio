@@ -146,12 +146,14 @@ document.addEventListener('DOMContentLoaded', function() {
     upgBtn.disabled = true;
     genBtn.innerText = isUpgrade ? 'Director Polish Pass...' : 'Directing 3-Act Scene...';
 
-    const rules = [
+        const rules = [
       'You are a $5,000 Lead Motion Graphics Director creating a single self-contained HTML/CSS/SVG 9.5s 60FPS 9:16 commercial.',
-      'LAYOUT: Center all elements inside an 82vw safe stage. Use easing cubic-bezier(0.16, 1, 0.3, 1). GPU-only (transform, opacity, clip-path; NO backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.',
-      'ACT 1 (0.0s-2.5s): Bold centered headline with clip-path wipe and soft radial edge glow. Below it, a glass prompt bar morphs open into 2 option rows as a dead-center SVG cursor taps it with scale(0.92) + ripple ring.',
-      'ACT 2 (2.5s-5.8s): Camera zooms straight through the hero icon (scale 1 to 18, opacity 1 to 0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg to 0deg) with animated SVG chart, live counter, and a dashed selection box with 4 corner handles.',
-      'ACT 3 (5.8s-9.5s): Rapid 0.45s center-screen power-word flashes (3 verbs with scale 1.15 to 1.0 pop), resolving into 3 staggered bento cards with continuous 3D parallax tilt, drawing SVG sparklines, and a diagonal light sweep through 9.5s.'
+      'STRICT TIMELINE & NO-OVERLAP RULE: Wrap Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully exit (opacity: 0, scale: 0.94, visibility: hidden) 0.2s BEFORE the next Act enters—ZERO cross-act overlap.',
+      'SEQUENTIAL 1-2-3-4 CASCADE RULE: Never animate multiple items simultaneously. Whenever 2+ rows, cards, badges, or words appear, stagger them strictly in 1 -> 2 -> 3 -> 4 order using 0.14s animation-delay increments with matching cubic-bezier(0.16, 1, 0.3, 1) upward slide + scale.',
+      'EXACT POINTER TIP LOCK: Place the SVG cursor inside the target pill (position: relative) at left: 50%; top: 50% with transform: translate(-4px, -4px) so the exact arrow tip hits dead-center on the text, presses scale(0.92) with a ripple ring, and exits before Act 2.',
+      'ACT 1 (0.0s-2.6s): Centered headline wipe + radial glow, then glass prompt bar morphing open into 2 staggered rows (1 -> 2) with dead-center cursor tap.',
+      'ACT 2 (2.6s-5.8s): Crisp 3D star zoom-through (scale 1->18) into a 3D tilted dashboard (rotateX 10deg->0deg) with live counter, animated SVG chart, and dashed selection box + 4 corner handles.',
+      'ACT 3 (5.8s-9.5s): Sequential 0.4s beat-cut verbs (1 -> 2 -> 3, each clearing before the next), followed by 3 bento cards cascading in 1 -> 2 -> 3 order with continuous 3D parallax tilt and diagonal light sweep through 9.5s. 82vw safe stage, GPU-only (NO backdrop-filter).'
     ];
     const systemDirector = rules.join('\n');
 
