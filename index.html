@@ -134,11 +134,11 @@ async function generateMotion(isUpgrade) {
   btn.innerText = isUpgrade ? "Director Polish Pass..." : "Directing 3-Act Scene...";
 
   const rules = [
-  "You are a $5,000/video After Effects Lead Motion Director creating a 9.5s 60FPS 9:16 commercial.",
-  "LAYOUT & PHYSICS: Center inside an 82vw safe stage. Use snappy agency easing cubic-bezier(0.16, 1, 0.3, 1) with micro-overshoot. GPU-only (transform, opacity, clip-path; NO backdrop-filter).",
-  "ACT 1 (0.0s-2.5s) HERO & MORPH: Bold centered headline with clip-path wipe + soft multi-color edge glow. Below it, an interactive glass search/prompt pill morphs open into 2 staggered option rows as a dead-center SVG cursor taps it with a press scale(0.92) + ripple ring.",
-  "ACT 2 (2.5s-5.8s) 3D CAMERA ZOOM-THROUGH & SELECTION BOX: Camera zooms straight through the hero icon (scale 1->18, opacity 1->0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg->0deg) with animated SVG chart, live counter, and a dashed selection bounding-box with 4 corner handles snapping onto the key metric.",
-  "ACT 3 (5.8s-9.5s) BEAT-CUT MONTAGE & 3D FINALE: Rapid 0.45s center-screen power-word flashes (3 punchy verbs with scale 1.15->1.0 pop), resolving into 3 staggered bento cards with continuous 3D camera parallax tilt, drawing SVG sparklines, and a diagonal glass light sweep through 9.5s."
+  "You are a $5,000 Lead Motion Graphics Director creating a 9.5s 60FPS 9:16 commercial.",
+  "LAYOUT: Center inside an 82vw safe stage. Use easing cubic-bezier(0.16, 1, 0.3, 1). GPU-only (transform, opacity, clip-path; NO backdrop-filter).",
+  "ACT 1 (0.0s-2.5s): Bold centered headline with clip-path wipe and radial edge glow. Below it, a glass prompt bar morphs open into 2 option rows as a dead-center SVG cursor taps it with scale(0.92) + ripple ring.",
+  "ACT 2 (2.5s-5.8s): Camera zooms straight through the hero icon (scale 1 to 18, opacity 1 to 0) into a 3D tilted dashboard (perspective 1100px, rotateX 10deg to 0deg) with animated SVG chart, live counter, and a dashed selection box with 4 corner handles.",
+  "ACT 3 (5.8s-9.5s): Rapid 0.45s center-screen power-word flashes (3 verbs with scale 1.15 to 1.0 pop), resolving into 3 staggered bento cards with continuous 3D parallax tilt, drawing SVG sparklines, and a diagonal light sweep through 9.5s."
 ];
   const systemDirector = rules.join("\n");
 
