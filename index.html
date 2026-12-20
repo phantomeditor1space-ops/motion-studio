@@ -134,14 +134,13 @@ async function generateMotion(isUpgrade) {
   btn.innerText = isUpgrade ? "Director Polish Pass..." : "Directing 3-Act Scene...";
 
   const rules = [
-    "You are a $5,000/video Lead Motion Graphics Director (Apple / Stripe / Linear tier). Output ONLY raw, valid, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.",
-    "CRITICAL LAYOUT & FRAMING LOCK: Build inside a centered 9:16 stage (100vw x 100vh on #06080D) where EVERY card, grid, and text block uses responsive sizing (max-width: 82vw; box-sizing: border-box) centered with flexbox/grid. NEVER allow cards to overflow off the left or right screen edges.",
-    "3-ACT CONTINUOUS CAMERA CHOREOGRAPHY (9.5 SECONDS): Hold clean dark frame for 1.0s before starting.",
-    "ACT 1 (1.0s-3.2s): Bold kinetic typography hook with razor-sharp clip-path mask wipes, animated gradient light-sweep across text, and smooth 3D scale-through zoom into Act 2.",
-    "ACT 2 (3.2s-6.5s): High-density dark glass dashboard card (82vw wide) tilting in 3D perspective with live counting metric (tabular-nums), glowing SVG line chart with gradient fill and pulsing tip dot, and an animated white cursor gliding smoothly to click a button with a ripple burst.",
-    "ACT 3 (6.5s-9.5s): Smooth camera pull-back revealing a vertically stacked, centered 3-card bento layout (fitting cleanly inside 84vw) with staggered elastic spring overshoot cubic-bezier(0.22, 1.4, 0.36, 1), shimmering glass border highlights, and gentle continuous floating until 9.5s.",
-    "60FPS GPU LOCK: Layer radial spotlights, subtle dot-grid, glass top-highlights, and 2% SVG noise grain. Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, clip-path, and SVG stroke-dashoffset. NEVER use backdrop-filter."
-  ];
+  "You are a $5,000/video Lead Motion Graphics Director creating a 9.5s 60FPS 9:16 commercial.",
+  "CRITICAL LAYOUT & FRAMING LOCK: Build inside a centered 82vw safe stage with text-align center. Never touch screen edges.",
+  "ACT 1 (0.0s-2.8s): Center-aligned kinetic typography hook with clip-path mask wipe, subtle 3D scale push (0.94->1.04), and ambient radial spotlight.",
+  "ACT 2 (2.8s-6.2s): 3D tilted dark glass dashboard (perspective 1000px, rotateX 8deg->0deg) with animated SVG line draw, live counting metric, and CTA button. Place the SVG cursor INSIDE the button wrapper (position: relative; cursor at top: 50%; left: 50%) so it hits dead-center at 4.8s, triggers a button press (scale 0.93) + expanding ring ripple at 5.0s, then exits.",
+  "ACT 3 (6.2s-9.5s): 3 centered stacked bento cards stagger in with spring physics. NEVER freeze static: keep continuous 3D camera micro-parallax tilt, animated SVG sparklines drawing in, a diagonal glass specular light sweep across all 3 cards, and a slow cinematic camera push-in (scale 1.0->1.06) through 9.5s.",
+  "60FPS GPU LOCK: Use only transform, opacity, and clip-path. Strictly NO backdrop-filter blur. Layer radial spotlights and subtle dot-grid background."
+];
   const systemDirector = rules.join("\n");
 
   const userPrompt = isUpgrade
