@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MotionStudio AI</title>
+<style>
+  :root { --bg: #090A0F; --card: #131620; --accent: #6366F1; --text: #F8FAFC; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  .header { width: 100%; max-width: 440px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .header h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(90deg, #fff, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .header-controls { display: flex; gap: 6px; align-items: center; }
+  select, .btn-icon { background: var(--card); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; outline: none; }
+  .panel { width: 100%; max-width: 440px; background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .preset { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #CBD5E1; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; transition: 0.2s; }
+  .preset.active { background: rgba(99,102,241,0.2); border-color: var(--accent); color: #fff; }
+  textarea { width: 100%; background: #0B0D14; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; padding: 12px; font-size: 14px; resize: none; height: 74px; margin-bottom: 10px; outline: none; }
+  .actions { display: flex; gap: 8px; }
+  .btn-primary { flex: 1; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-primary:disabled { opacity: 0.5; }
+  .stage-wrap { width: 100%; max-width: 440px; aspect-ratio: 9/16; background: #000; border-radius: 18px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.12); }
+  iframe { width: 100%; height: 100%; border: none; background: #0B0D12; }
+  .toolbar { width: 100%; max-width: 440px; display: flex; gap: 8px; margin-top: 12px; }
+  .fullscreen-mode .header, .fullscreen-mode .panel, .fullscreen-mode .toolbar { display: none; }
+  .fullscreen-mode { padding: 0; justify-content: center; background: #000; }
+  .fullscreen-mode .stage-wrap { max-width: 100vw; height: 100vh; border-radius: 0; border: none; }
+  .exit-fs { display: none; position: fixed; bottom: 14px; right: 14px; z-index: 999; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6); border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; }
+  .fullscreen-mode .exit-fs { display: block; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); padding: 20px; border-radius: 16px; width: 100%; max-width: 380px; border: 1px solid rgba(255,255,255,0.1); }
+  input { width: 100%; background: #0B0D14; border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 10px; border-radius: 10px; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>MotionStudio AI</h1>
+  <div class="header-controls">
+    <select id="modelSelect">
+      <option value="gemini-3.5-flash-lite" selected>3.5 Flash-Lite</option>
+      <option value="gemini-3.8-flash">3.8 Flash</option>
+      <option value="gemini-4-hydrogen">4 Hydrogen</option>
+    </select>
+    <button class="btn-icon" onclick="toggleSettings()">API Key</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="presets">
+    <div class="preset active" data-style="SaaS UI & Glass Cards with 3D tilt and glowing borders">SaaS UI Reveal</div>
+    <div class="preset" data-style="Bold Kinetic Typography with fast mask wipes, impact shake, and spotlight glow">Kinetic Text</div>
+    <div class="preset" data-style="Animated Data Chart & Counter Ticker with upward neon curve and ROI badge pop">Data & Charts</div>
+    <div class="preset" data-style="3D Floating Product Feature Cards with virtual camera push-in and parallax depth">3D Camera Push</div>
+  </div>
+  <textarea id="promptInput" placeholder="Describe your 5-second scene (e.g., Revenue jumped from $10K to $120K in 30 days)..."></textarea>
+  <div class="actions">
+    <button class="btn-primary" id="genBtn" onclick="generateMotion(false)">Generate Motion</button>
+    <button class="btn-icon" id="upgBtn" onclick="generateMotion(true)" disabled>Pro Upgrade</button>
+  </div>
+</div>
+
+<div class="stage-wrap">
+  <iframe id="stage"></iframe>
+</div>
+
+<div class="toolbar">
+  <button class="btn-icon" style="flex:1" onclick="replayStage()">Replay</button>
+  <button class="btn-icon" style="flex:1" onclick="enterFullscreen()">Clean Fullscreen (Record)</button>
+</div>
+
+<button class="exit-fs" onclick="exitFullscreen()">Exit</button>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <h3>Google AI Studio API Key</h3>
+    <p style="font-size:12px;color:#94A3B8;margin-top:4px;">Saved privately on your phone's browser.</p>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    <button class="btn-primary" style="width:100%" onclick="saveKey()">Save Key</button>
+  </div>
+</div>
+
+<script>
+let selectedStyle = document.querySelector('.preset.active').dataset.style;
+let lastCode = "";
+
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.preset').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedStyle = btn.dataset.style;
+  };
+});
+
+function toggleSettings() {
+  document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_key') || '';
+  document.getElementById('settingsModal').classList.toggle('open');
+}
+
+function saveKey() {
+  localStorage.setItem('gemini_key', document.getElementById('apiKeyInput').value.trim());
+  toggleSettings();
+}
+
+function replayStage() {
+  if (lastCode) {
+    document.getElementById('stage').srcdoc = lastCode;
+  }
+}
+
+function enterFullscreen() {
+  document.body.classList.add('fullscreen-mode');
+  setTimeout(replayStage, 200);
+}
+
+function exitFullscreen() {
+  document.body.classList.remove('fullscreen-mode');
+}
+
+async function generateMotion(isUpgrade) {
+  const key = localStorage.getItem('gemini_key');
+  if (!key) return toggleSettings();
+  
+  const idea = document.getElementById('promptInput').value.trim();
+  if (!idea && !isUpgrade) return alert("Enter a scene idea first!");
+
+  const model = document.getElementById('modelSelect').value;
+  const btn = document.getElementById('genBtn');
+  const upgBtn = document.getElementById('upgBtn');
+  btn.disabled = true;
+  upgBtn.disabled = true;
+  btn.innerText = isUpgrade ? "Upgrading Physics..." : "Directing Scene...";
+
+  const systemDirector = `You are an elite $5,000/video Senior Motion Graphics Designer. Output ONLY raw, valid, self-contained HTML/CSS/JS—NO markdown backticks, NO explanation.
+RULES:
+1. Full-bleed 9:16 stage on #0B0D12 obsidian canvas with 12% safe-zone margins, subtle animated dot-grid, radial spotlight glow, vignette, and 2% SVG noise grain overlay.
+2. Bake in a virtual 3D camera wrapper (perspective: 1000px) that performs smooth dolly push-ins, subtle 3D tilts, and a micro impact-shake when hero numbers/badges land.
+3. 60FPS GPU LOCK: Animate ONLY transform (translate3d, scale, rotateX/Y/Z), opacity, and clip-path. NEVER use backdrop-filter.
+4. Use spring overshoot cubic-bezier(0.34, 1.56, 0.64, 1) and snappy exponential out cubic-bezier(0.16, 1, 0.3, 1) with 60ms staggered choreography.
+5. Wait 1.2 seconds before starting the main animation so screen recording is clean.`;
+
+  const userPrompt = isUpgrade
+    ? `Upgrade this existing HTML motion graphic to agency perfection: tighten timing, add stronger 3D camera perspective push-in, sharper spring overshoot, and continuous ambient micro-float:\n\n${lastCode}`
+    : `Style: ${selectedStyle}\nScene Idea: ${idea}`;
+
+  const endpoint = "https://googleapis.com" + model + ":generateContent?key=" + encodeURIComponent(key);
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemDirector }] },
+        contents: [{ parts: [{ text: userPrompt }] }]
+      })
+    });
+    const data = await res.json();
+    if (!data.candidates || !data.candidates[0]) {
+      throw new Error(data.error?.message || "No response from Gemini API");
+    }
+    let html = data.candidates[0].content.parts[0].text;
+    html = html.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
+    lastCode = html;
+    document.getElementById('stage').srcdoc = html;
+    upgBtn.disabled = false;
+  } catch (e) {
+    alert("Error: " + e.message);
+    if (lastCode) upgBtn.disabled = false;
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Generate Motion";
+  }
+}
+</script>
+</body>
+</html>
