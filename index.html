@@ -7,23 +7,23 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
   body { background: #080A0F; color: #F8FAFC; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
-  .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .header h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
-  .badge-v3 { font-size: 10px; background: linear-gradient(135deg, #06B6D4, #8B5CF6); padding: 2px 6px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
-  .header-controls { display: flex; gap: 6px; align-items: center; }
-  select, input, textarea, button { border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #131722; color: #F8FAFC; font-size: 13px; }
-  select { padding: 8px 10px; max-width: 172px; }
-  .btn-icon { padding: 8px 12px; font-weight: 600; cursor: pointer; }
+  .header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .header h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; }
+  .badge-v3 { font-size: 9px; background: linear-gradient(135deg, #06B6D4, #8B5CF6); padding: 2px 5px; border-radius: 5px; margin-left: 3px; vertical-align: middle; }
+  .header-controls { display: flex; gap: 5px; align-items: center; }
+  select, input, textarea, button { border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #131722; color: #F8FAFC; font-size: 12px; }
+  select { padding: 8px 6px; max-width: 132px; }
+  .btn-icon { padding: 8px 10px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .panel { background: #10141D; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .preset { padding: 8px; text-align: center; background: #161B27; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .preset.active { background: #2563EB; border-color: #60A5FA; color: #FFF; }
-  textarea { width: 100%; height: 76px; padding: 10px; resize: none; line-height: 1.4; }
+  textarea { width: 100%; height: 74px; padding: 10px; resize: none; line-height: 1.4; font-size: 13px; }
   .actions { display: flex; gap: 8px; }
   .btn-primary { flex: 1; padding: 12px; background: linear-gradient(135deg, #3B82F6, #6366F1); border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
   .btn-upgrade { padding: 12px 14px; background: linear-gradient(135deg, #7C3AED, #EC4899); border: none; font-weight: 700; font-size: 13px; cursor: pointer; color: #FFF; }
   .btn-primary:disabled, .btn-upgrade:disabled, .btn-icon:disabled { opacity: 0.45; cursor: not-allowed; }
-  .stage-wrap { width: 100%; aspect-ratio: 9/16; max-height: 62vh; background: #05070A; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative; }
+  .stage-wrap { width: 100%; aspect-ratio: 9/16; max-height: 60vh; background: #05070A; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative; }
   iframe { width: 100%; height: 100%; border: none; display: block; }
   .toolbar { display: flex; gap: 8px; }
   .fs-controls { display: none; position: fixed; bottom: 16px; right: 16px; z-index: 9999; gap: 8px; }
@@ -32,22 +32,32 @@
   body.fs { padding: 0; background: #000; }
   body.fs .stage-wrap { position: fixed; inset: 0; width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; z-index: 9990; }
   body.fs .fs-controls { display: flex; }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 10000; align-items: center; justify-content: center; padding: 20px; }
-  .modal-box { background: #141821; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
+  .modal-box { background: #141821; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; max-height: 85vh; display: flex; flex-direction: column; gap: 10px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; }
   .modal-box label { font-size: 12px; color: #94A3B8; }
   .modal-box input { padding: 10px; width: 100%; }
+  .lib-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; max-height: 58vh; }
+  .lib-item { background: #1A202E; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .lib-title { font-size: 13px; font-weight: 700; color: #F8FAFC; }
+  .lib-meta { font-size: 11px; color: #94A3B8; }
+  .lib-btns { display: flex; gap: 6px; }
+  .lib-btns button { flex: 1; padding: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .btn-del { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); color: #FCA5A5; }
+  #codeEditorArea { height: 48vh; font-family: monospace; font-size: 11px; }
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>MotionStudio<span class="badge-v3">V3 GSAP</span></h1>
+  <h1>MotionStudio<span class="badge-v3">V3</span></h1>
   <div class="header-controls">
     <select id="modelSelect">
-      <option value="gemini:gemini-3.8-flash">Gemini 3.8 Flash (Free)</option>
-      <option value="openrouter:openrouter/free">OpenRouter Auto-Free ($0)</option>
-      <option value="openrouter:anthropic/claude-sonnet-4.6">Claude Sonnet 4.6 (~$0.06)</option>
-      <option value="openrouter:anthropic/claude-opus-5.5">Claude Opus 5.5 (~$0.08)</option>
+      <option value="gemini:gemini-3.8-flash">Gemini 3.8 (Free)</option>
+      <option value="openrouter:openrouter/free">OpenRouter Free</option>
+      <option value="openrouter:anthropic/claude-sonnet-4.6">Sonnet 4.6 (~$0.06)</option>
+      <option value="openrouter:anthropic/claude-opus-5.5">Opus 5.5 (~$0.08)</option>
     </select>
+    <button class="btn-icon" id="libBtn" type="button">Library</button>
     <button class="btn-icon" id="keysBtn" type="button">Keys</button>
   </div>
 </div>
@@ -78,28 +88,136 @@
 
 <div class="modal" id="settingsModal">
   <div class="modal-box">
-    <h3>API Keys (Stored Locally)</h3>
+    <div class="modal-head"><h3>API Keys (Stored Locally)</h3><button class="btn-icon" id="closeKeysBtn" type="button">X</button></div>
     <label>Google AI Studio Key (Free Gemini)</label>
     <input type="password" id="geminiKeyInput" placeholder="AIza...">
-    <label>OpenRouter Key (Auto-Free, Sonnet & Opus)</label>
+    <label>OpenRouter Key (Free, Sonnet & Opus)</label>
     <input type="password" id="orKeyInput" placeholder="sk-or-...">
     <button class="btn-primary" id="saveKeysBtn" type="button" style="width:100%">Save Keys</button>
+  </div>
+</div>
+
+<div class="modal" id="libraryModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Saved Clips (<span id="libCount">0</span>)</h3><button class="btn-icon" id="closeLibBtn" type="button">Close</button></div>
+    <div class="lib-list" id="libList"></div>
+  </div>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Edit Clip HTML/Text</h3><button class="btn-icon" id="closeEditBtn" type="button">X</button></div>
+    <input type="text" id="editTitleInput" placeholder="Clip Title">
+    <textarea id="codeEditorArea"></textarea>
+    <button class="btn-primary" id="saveEditBtn" type="button" style="width:100%">Save & Play Clip</button>
   </div>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   let selectedStyle = '3.5s Hero Shot (Max Detail)';
   let lastCode = '';
+  let currentClipId = null;
+  let editingClipId = null;
 
   const gemInput = document.getElementById('geminiKeyInput');
   const orInput = document.getElementById('orKeyInput');
-  const modal = document.getElementById('settingsModal');
+  const settingsModal = document.getElementById('settingsModal');
+  const libraryModal = document.getElementById('libraryModal');
+  const editModal = document.getElementById('editModal');
   const genBtn = document.getElementById('genBtn');
   const upgBtn = document.getElementById('upgBtn');
   const stage = document.getElementById('stage');
 
   gemInput.value = localStorage.getItem('gemini_key') || '';
   orInput.value = localStorage.getItem('or_key') || '';
+
+  function getLibrary() {
+    try { return JSON.parse(localStorage.getItem('ms_library') || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function setLibrary(arr) {
+    localStorage.setItem('ms_library', JSON.stringify(arr));
+    document.getElementById('libCount').innerText = arr.length;
+  }
+
+  function saveToLibrary(title, style, code, isVfx) {
+    const lib = getLibrary();
+    const id = 'clip_' + Date.now();
+    const cleanTitle = (title || 'Untitled Motion').slice(0, 34) + (isVfx ? ' [3D VFX]' : '');
+    lib.unshift({
+      id: id,
+      title: cleanTitle,
+      style: style,
+      date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      code: code
+    });
+    if (lib.length > 25) lib.pop();
+    setLibrary(lib);
+    currentClipId = id;
+  }
+
+  function renderLibrary() {
+    const lib = getLibrary();
+    document.getElementById('libCount').innerText = lib.length;
+    const list = document.getElementById('libList');
+    list.innerHTML = '';
+    if (!lib.length) {
+      list.innerHTML = '<div class="lib-meta">No saved clips yet. Generate one to auto-save!</div>';
+      return;
+    }
+    lib.forEach(function(item) {
+      const card = document.createElement('div');
+      card.className = 'lib-item';
+      card.innerHTML = '<div class="lib-title"></div><div class="lib-meta"></div><div class="lib-btns"><button type="button" class="b-play">Play</button><button type="button" class="b-ren">Rename</button><button type="button" class="b-edit">Edit</button><button type="button" class="b-del btn-del">Delete</button></div>';
+      card.querySelector('.lib-title').innerText = item.title;
+      card.querySelector('.lib-meta').innerText = item.style + ' • ' + item.date;
+
+      card.querySelector('.b-play').addEventListener('click', function() {
+        lastCode = item.code;
+        currentClipId = item.id;
+        stage.srcdoc = lastCode;
+        upgBtn.disabled = false;
+        libraryModal.style.display = 'none';
+      });
+
+      card.querySelector('.b-ren').addEventListener('click', function() {
+        const next = prompt('New clip name:', item.title);
+        if (next && next.trim()) {
+          const updated = getLibrary().map(function(x) {
+            if (x.id === item.id) x.title = next.trim();
+            return x;
+          });
+          setLibrary(updated);
+          renderLibrary();
+        }
+      });
+
+      card.querySelector('.b-edit').addEventListener('click', function() {
+        editingClipId = item.id;
+        document.getElementById('editTitleInput').value = item.title;
+        document.getElementById('codeEditorArea').value = item.code;
+        libraryModal.style.display = 'none';
+        editModal.style.display = 'flex';
+      });
+
+      card.querySelector('.b-del').addEventListener('click', function() {
+        const filtered = getLibrary().filter(function(x) { return x.id !== item.id; });
+        setLibrary(filtered);
+        renderLibrary();
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  const initialLib = getLibrary();
+  document.getElementById('libCount').innerText = initialLib.length;
+  if (initialLib.length) {
+    lastCode = initialLib.slice(0, 1).shift().code;
+    stage.srcdoc = lastCode;
+    upgBtn.disabled = false;
+  }
 
   document.querySelectorAll('.preset').forEach(function(b) {
     b.addEventListener('click', function() {
@@ -109,35 +227,49 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  document.getElementById('keysBtn').addEventListener('click', function() {
-    modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
-  });
-
+  document.getElementById('keysBtn').addEventListener('click', function() { settingsModal.style.display = 'flex'; });
+  document.getElementById('closeKeysBtn').addEventListener('click', function() { settingsModal.style.display = 'none'; });
   document.getElementById('saveKeysBtn').addEventListener('click', function() {
     localStorage.setItem('gemini_key', gemInput.value.trim());
     localStorage.setItem('or_key', orInput.value.trim());
-    modal.style.display = 'none';
+    settingsModal.style.display = 'none';
   });
 
-  function triggerReplay() {
-    if (lastCode) stage.srcdoc = lastCode;
-  }
+  document.getElementById('libBtn').addEventListener('click', function() {
+    renderLibrary();
+    libraryModal.style.display = 'flex';
+  });
+  document.getElementById('closeLibBtn').addEventListener('click', function() { libraryModal.style.display = 'none'; });
 
+  document.getElementById('closeEditBtn').addEventListener('click', function() { editModal.style.display = 'none'; });
+  document.getElementById('saveEditBtn').addEventListener('click', function() {
+    const newTitle = document.getElementById('editTitleInput').value.trim() || 'Edited Clip';
+    const newCode = document.getElementById('codeEditorArea').value;
+    const updated = getLibrary().map(function(x) {
+      if (x.id === editingClipId) { x.title = newTitle; x.code = newCode; }
+      return x;
+    });
+    setLibrary(updated);
+    lastCode = newCode;
+    stage.srcdoc = lastCode;
+    upgBtn.disabled = false;
+    editModal.style.display = 'none';
+  });
+
+  function triggerReplay() { if (lastCode) stage.srcdoc = lastCode; }
   document.getElementById('replayBtn').addEventListener('click', triggerReplay);
   document.getElementById('fsReplayBtn').addEventListener('click', triggerReplay);
-
-  document.getElementById('fsBtn').addEventListener('click', function() {
-    document.body.classList.add('fs');
-  });
-
-  document.getElementById('exitFsBtn').addEventListener('click', function() {
-    document.body.classList.remove('fs');
-  });
+  document.getElementById('fsBtn').addEventListener('click', function() { document.body.classList.add('fs'); });
+  document.getElementById('exitFsBtn').addEventListener('click', function() { document.body.classList.remove('fs'); });
 
   function cleanHtmlResponse(raw) {
-    return raw.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+    const fence = String.fromCharCode(96).repeat(3);
+    let s = raw.trim();
+    if (s.indexOf(fence + 'html') === 0) s = s.slice(7);
+    else if (s.indexOf(fence) === 0) s = s.slice(3);
+    if (s.slice(-3) === fence) s = s.slice(0, -3);
+    return s.trim();
   }
-
   async function runMotion(isUpgrade) {
     const val = document.getElementById('modelSelect').value;
     const idx = val.indexOf(':');
@@ -146,8 +278,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const gemKey = localStorage.getItem('gemini_key');
     const orKey = localStorage.getItem('or_key');
 
-    if (provider === 'gemini' && !gemKey) { modal.style.display = 'flex'; return; }
-    if (provider === 'openrouter' && !orKey) { modal.style.display = 'flex'; return; }
+    if (provider === 'gemini' && !gemKey) { settingsModal.style.display = 'flex'; return; }
+    if (provider === 'openrouter' && !orKey) { settingsModal.style.display = 'flex'; return; }
 
     const idea = document.getElementById('promptInput').value.trim();
     if (!idea && !isUpgrade) { alert('Enter a scene idea first.'); return; }
@@ -157,6 +289,8 @@ document.addEventListener('DOMContentLoaded', function() {
     genBtn.innerText = isUpgrade ? 'Applying 3D VFX Pass...' : 'Directing GSAP Physics...';
 
     const gsapCdn = ['https://cdnjs', 'cloudflare', 'com/ajax/libs/gsap/3.12.5/gsap.min.js'].join('.');
+    const docTag = ['<!', 'DOCTYPE html>'].join('');
+    const scriptOpen = ['<', 'script src="', gsapCdn, '"><', '/script>'].join('');
     const isHero = selectedStyle.indexOf('3.5s') !== -1;
 
     const durationRule = isHero
@@ -165,22 +299,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const rules = [
       'You are a Principal After Effects Motion Director building a self-contained HTML/CSS/SVG/GSAP 60FPS 9:16 commercial.',
-      'MANDATORY GSAP 3 PHYSICS ENGINE: Include <script src="' + gsapCdn + '"></script> in <head> and choreograph ALL motion on a master const tl = gsap.timeline() using expo.out, power4.out, and back.out(1.7) velocity curves with overlapping offsets ("-=0.22").',
-      'DIRECTIONAL SVG MOTION BLUR: Define an SVG <filter id="mblur"><feGaussianBlur id="mblurNode" in="SourceGraphic" stdDeviation="0 0"/></filter> and animate #mblurNode attr: { stdDeviation: "14 0" } (or "0 14") during rapid GSAP whip-ins, snapping to "0 0" on impact for authentic After Effects speed-blur.',
+      'MANDATORY GSAP 3 PHYSICS ENGINE: Include ' + scriptOpen + ' in head and choreograph ALL motion on a master const tl = gsap.timeline() using expo.out, power4.out, and back.out(1.7) velocity curves with overlapping offsets ("-=0.22").',
+      'DIRECTIONAL SVG MOTION BLUR: Define an SVG filter id="mblur" with feGaussianBlur id="mblurNode" stdDeviation="0 0" and animate #mblurNode attr stdDeviation to "14 0" (or "0 14") during rapid GSAP whip-ins, snapping to "0 0" on impact.',
       'MULTI-PLANE 3D CAMERA RIG: Wrap the stage in perspective: 1200px; transform-style: preserve-3d with 3 Z-planes: Background grid/orbs (z: -100), Midground hero cards (z: 0), and Floating badges/cursor (z: 45).',
       durationRule,
       'SEQUENTIAL 1-2-3-4 CASCADE & EXACT POINTER: Stagger multi-item groups strictly in 1 -> 2 -> 3 -> 4 order (stagger: 0.12). Place any SVG cursor inside its target button/pill at left: 50%; top: 50% with x: -3, y: -3 so the tip lands dead-center.',
-      'SAFE STAGE & GPU LOCK: Keep all content centered inside an 82vw safe stage. Use ONLY GPU transforms/opacity/clip-path (NO CSS backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.'
+      'SAFE STAGE & GPU LOCK: Keep all content centered inside an 82vw safe stage. Use ONLY GPU transforms/opacity/clip-path (NO CSS backdrop-filter). Output ONLY raw HTML starting with ' + docTag + '.'
     ];
-    const systemDirector = rules.join('\n');
 
     const upgradeRules = [
       'You are a Senior After Effects Finishing & 3D Compositing Artist performing a NON-DESTRUCTIVE 3D VFX upgrade on existing HTML/GSAP motion graphics.',
       'CRITICAL NON-DESTRUCTIVE LOCK: DO NOT delete, rewrite, or break any working Act structure, text, or GSAP timeline sequence. Keep every existing scene intact.',
-      'ENHANCEMENTS TO LAYER ON TOP: (1) Deepen perspective: 1200px; transform-style: preserve-3d camera parallax and add continuous slow camera drift + floating ambient light orbs. (2) Add 1px top specular rim highlights, animated conic-gradient border beams, and a diagonal glass light-sheen sweep across cards. (3) Fix any stray SVG stroke artifacts or cursor alignment offsets while keeping 82vw safe bounds and NO CSS backdrop-filter. Output ONLY raw HTML starting with <!DOCTYPE html>.'
+      'ENHANCEMENTS TO LAYER ON TOP: (1) Deepen perspective: 1200px; transform-style: preserve-3d camera parallax and add continuous slow camera drift + floating ambient light orbs. (2) Add 1px top specular rim highlights, animated conic-gradient border beams, and a diagonal glass light-sheen sweep across cards. (3) Fix any stray SVG stroke artifacts or cursor alignment offsets while keeping 82vw safe bounds and NO CSS backdrop-filter. Output ONLY raw HTML starting with ' + docTag + '.'
     ];
 
-    const activeSystem = isUpgrade ? upgradeRules.join('\n') : systemDirector;
+    const activeSystem = isUpgrade ? upgradeRules.join('\n') : rules.join('\n');
     const userPrompt = isUpgrade
       ? 'Apply the non-destructive 3D VFX & optical lighting finishing pass to this working GSAP animation without breaking any scene:\n\n' + lastCode
       : 'Preset: ' + selectedStyle + '\nScene Idea: ' + idea;
@@ -229,6 +362,7 @@ document.addEventListener('DOMContentLoaded', function() {
       lastCode = html;
       stage.srcdoc = html;
       upgBtn.disabled = false;
+      saveToLibrary(idea || 'Upgraded Motion', selectedStyle, html, isUpgrade);
     } catch (e) {
       alert('Error: ' + e.message);
       if (lastCode) upgBtn.disabled = false;
