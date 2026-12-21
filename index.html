@@ -292,20 +292,23 @@ document.addEventListener('DOMContentLoaded', function() {
     const gsapCdn = ['https://cdnjs', 'cloudflare', 'com/ajax/libs/gsap/3.12.5/gsap.min.js'].join('.');
     const docTag = ['<!', 'DOCTYPE html>'].join('');
     const scriptOpen = ['<', 'script src="', gsapCdn, '"><', '/script>'].join('');
-    const isHero = selectedStyle.indexOf('3.5s') !== -1;
-
-    const durationRule = isHero
-      ? 'DURATION & FOCUS (3.5s HERO SHOT): Build ONE ultra-detailed 3.5-second hero shot with maximum SVG intricacy, custom multi-layer neon/glass reflections, floating light particles, and continuous 3D camera parallax after impact.'
-      : 'DURATION & NO-OVERLAP TIMELINE (9.5s 3-ACT): Isolate Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully clear (autoAlpha: 0, scale: 0.94) 0.2s BEFORE the next Act enters.';
+        let durationRule = 'DURATION & NO-OVERLAP TIMELINE (9.5s 3-ACT): Isolate Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully clear (autoAlpha: 0, scale: 0.94) 0.2s BEFORE the next Act enters.';
+    if (selectedStyle.indexOf('3.5s') !== -1) {
+      durationRule = 'DURATION & FOCUS (3.5s HERO SHOT): Build ONE ultra-detailed 3.5-second 3D hero object/card shot with directional motion blur on impact, neon/glass reflections, floating light particles, and slow 3D camera drift.';
+    } else if (selectedStyle.indexOf('SaaS') !== -1) {
+      durationRule = 'DURATION & FOCUS (5.0s SAAS UI REVEAL): Build a crisp 5.0-second 3D software dashboard reveal (rotateX: 16deg -> 0deg) with sequential 1->2->3 widget pop-ins, animated SVG chart draw, dead-center cursor click + ripple ring, and floating status pills.';
+    } else if (selectedStyle.indexOf('Kinetic') !== -1) {
+      durationRule = 'DURATION & FOCUS (4.0s KINETIC TEXT): Build a high-impact 4.0-second Apple/Linear typography sequence with 0.45s beat-cut word slams, vertical directional motion blur (#mblurNode stdDeviation="0 16" -> "0 0"), mask wipes, and a bold final brand lockup.';
+    }
 
     const rules = [
       'You are a Principal After Effects Motion Director building a self-contained HTML/CSS/SVG/GSAP 60FPS 9:16 commercial.',
       'MANDATORY GSAP 3 PHYSICS ENGINE: Include ' + scriptOpen + ' in head and choreograph ALL motion on a master const tl = gsap.timeline() using expo.out, power4.out, and back.out(1.7) velocity curves with overlapping offsets ("-=0.22").',
-      'DIRECTIONAL SVG MOTION BLUR: Define an SVG filter id="mblur" with feGaussianBlur id="mblurNode" stdDeviation="0 0" and animate #mblurNode attr stdDeviation to "14 0" (or "0 14") during rapid GSAP whip-ins, snapping to "0 0" on impact.',
+      'DIRECTIONAL SVG MOTION BLUR: Define an SVG filter id="mblur" with feGaussianBlur id="mblurNode" in="SourceGraphic" stdDeviation="0 0" and animate #mblurNode attr stdDeviation to "14 0" (or "0 14") during rapid GSAP whip-ins, snapping to "0 0" on impact.',
       'MULTI-PLANE 3D CAMERA RIG: Wrap the stage in perspective: 1200px; transform-style: preserve-3d with 3 Z-planes: Background grid/orbs (z: -100), Midground hero cards (z: 0), and Floating badges/cursor (z: 45).',
       durationRule,
       'SEQUENTIAL 1-2-3-4 CASCADE & EXACT POINTER: Stagger multi-item groups strictly in 1 -> 2 -> 3 -> 4 order (stagger: 0.12). Keep CTA button text on ONE clean line (white-space: nowrap) and place any SVG cursor inside its target button at left: 50%; top: 50% with x: -3, y: -3.',
-      'SAFE STAGE & 9:16 VERTICAL FILL LOCK: Keep width inside 84vw, AND fill 75%-82% of the vertical 9:16 viewport height (especially in Act 3: use bold 30px-36px headlines, taller padded bento cards, and a top brand pill + bottom CTA so there are no huge empty top/bottom gaps). Use ONLY GPU transforms/opacity/clip-path (NO CSS backdrop-filter). Output ONLY raw HTML starting with ' + docTag + '.'
+      'SAFE STAGE & 9:16 VERTICAL FILL LOCK: Keep width inside 84vw AND fill 75%-82% of the vertical 9:16 screen height (use bold 30px-38px typography, generous card padding, and top/bottom badges so there are no empty top/bottom gaps). Use ONLY GPU transforms/opacity/clip-path (NO CSS backdrop-filter). Output ONLY raw HTML starting with ' + docTag + '.'
     ];
 
     const upgradeRules = [
