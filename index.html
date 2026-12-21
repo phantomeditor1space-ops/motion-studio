@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (s.slice(-3) === fence) s = s.slice(0, -3);
     return s.trim();
   }
-  async function runMotion(isUpgrade) {
+    async function runMotion(isUpgrade) {
     const val = document.getElementById('modelSelect').value;
     const idx = val.indexOf(':');
     const provider = val.slice(0, idx);
@@ -286,7 +286,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     genBtn.disabled = true;
     upgBtn.disabled = true;
-    genBtn.innerText = isUpgrade ? 'Applying 3D VFX Pass...' : 'Directing GSAP Physics...';
+    genBtn.innerText = isUpgrade ? 'Upgrading 3D VFX...' : 'Directing GSAP...';
+    upgBtn.innerText = isUpgrade ? 'Rendering VFX...' : '3D VFX Pass';
 
     const gsapCdn = ['https://cdnjs', 'cloudflare', 'com/ajax/libs/gsap/3.12.5/gsap.min.js'].join('.');
     const docTag = ['<!', 'DOCTYPE html>'].join('');
@@ -294,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const isHero = selectedStyle.indexOf('3.5s') !== -1;
 
     const durationRule = isHero
-      ? 'DURATION & FOCUS (3.5s HERO SHOT): Build ONE ultra-detailed 3.5-second hero shot with maximum SVG intricacy, custom multi-layer neon/glass reflections, floating light particles, and a slow cinematic camera drift after impact.'
+      ? 'DURATION & FOCUS (3.5s HERO SHOT): Build ONE ultra-detailed 3.5-second hero shot with maximum SVG intricacy, custom multi-layer neon/glass reflections, floating light particles, and continuous 3D camera parallax after impact.'
       : 'DURATION & NO-OVERLAP TIMELINE (9.5s 3-ACT): Isolate Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully clear (autoAlpha: 0, scale: 0.94) 0.2s BEFORE the next Act enters.';
 
     const rules = [
@@ -303,21 +304,25 @@ document.addEventListener('DOMContentLoaded', function() {
       'DIRECTIONAL SVG MOTION BLUR: Define an SVG filter id="mblur" with feGaussianBlur id="mblurNode" stdDeviation="0 0" and animate #mblurNode attr stdDeviation to "14 0" (or "0 14") during rapid GSAP whip-ins, snapping to "0 0" on impact.',
       'MULTI-PLANE 3D CAMERA RIG: Wrap the stage in perspective: 1200px; transform-style: preserve-3d with 3 Z-planes: Background grid/orbs (z: -100), Midground hero cards (z: 0), and Floating badges/cursor (z: 45).',
       durationRule,
-      'SEQUENTIAL 1-2-3-4 CASCADE & EXACT POINTER: Stagger multi-item groups strictly in 1 -> 2 -> 3 -> 4 order (stagger: 0.12). Place any SVG cursor inside its target button/pill at left: 50%; top: 50% with x: -3, y: -3 so the tip lands dead-center.',
+      'SEQUENTIAL 1-2-3-4 CASCADE & EXACT POINTER: Stagger multi-item groups strictly in 1 -> 2 -> 3 -> 4 order (stagger: 0.12). Keep CTA button text on ONE clean line (white-space: nowrap) and place any SVG cursor inside its target button at left: 50%; top: 50% with x: -3, y: -3.',
       'SAFE STAGE & GPU LOCK: Keep all content centered inside an 82vw safe stage. Use ONLY GPU transforms/opacity/clip-path (NO CSS backdrop-filter). Output ONLY raw HTML starting with ' + docTag + '.'
     ];
 
     const upgradeRules = [
-      'You are a Senior After Effects Finishing & 3D Compositing Artist performing a NON-DESTRUCTIVE 3D VFX upgrade on existing HTML/GSAP motion graphics.',
-      'CRITICAL NON-DESTRUCTIVE LOCK: DO NOT delete, rewrite, or break any working Act structure, text, or GSAP timeline sequence. Keep every existing scene intact.',
-      'ENHANCEMENTS TO LAYER ON TOP: (1) Deepen perspective: 1200px; transform-style: preserve-3d camera parallax and add continuous slow camera drift + floating ambient light orbs. (2) Add 1px top specular rim highlights, animated conic-gradient border beams, and a diagonal glass light-sheen sweep across cards. (3) Fix any stray SVG stroke artifacts or cursor alignment offsets while keeping 82vw safe bounds and NO CSS backdrop-filter. Output ONLY raw HTML starting with ' + docTag + '.'
+      'You are a Senior After Effects Finishing & 3D Compositing Artist transforming a good base animation into a visibly richer, dramatic $5K-level 3D VFX commercial.',
+      'KEEP STRUCTURE INTACT, UPGRADE VISUALS DRAMATICALLY: Keep the exact same brand text, acts, and 0.0s-end timing so nothing breaks, BUT visibly upgrade the visual polish across 4 areas:',
+      '(1) TRUE 3D CAMERA CHOREOGRAPHY: Add dramatic 3D perspective tilt (rotateY: -12deg to 8deg, rotateX: 10deg to -4deg) and continuous floating 3D levitation on the hero card/element.',
+      '(2) VOLUMETRIC OPTICAL LIGHTING & PARTICLES: Add 12+ animated floating glowing bokeh light particles drifting upward, an intense diagonal specular glass light-sheen sweep across the hero surface, and a glowing animated border beam.',
+      '(3) BUTTON & TYPOGRAPHY POLISH: Ensure any CTA button text stays on a single clean horizontal line (white-space: nowrap; font-size: 13px) with a crisp ring ripple on cursor click.',
+      '(4) 82vw SAFE STAGE & 60FPS GPU LOCK: Keep everything centered inside 82vw and use NO CSS backdrop-filter. Output ONLY raw HTML starting with ' + docTag + '.'
     ];
 
     const activeSystem = isUpgrade ? upgradeRules.join('\n') : rules.join('\n');
     const userPrompt = isUpgrade
-      ? 'Apply the non-destructive 3D VFX & optical lighting finishing pass to this working GSAP animation without breaking any scene:\n\n' + lastCode
+      ? 'Upgrade this base GSAP animation with dramatic 3D perspective rotation, floating glowing particles, specular glass light-sheen sweep, and clean single-line button typography without breaking any scene:\n\n' + lastCode
       : 'Preset: ' + selectedStyle + '\nScene Idea: ' + idea;
 
+    let succeeded = false;
     try {
       let html = '';
       if (provider === 'gemini') {
@@ -361,14 +366,21 @@ document.addEventListener('DOMContentLoaded', function() {
       html = cleanHtmlResponse(html);
       lastCode = html;
       stage.srcdoc = html;
-      upgBtn.disabled = false;
       saveToLibrary(idea || 'Upgraded Motion', selectedStyle, html, isUpgrade);
+      succeeded = true;
     } catch (e) {
       alert('Error: ' + e.message);
-      if (lastCode) upgBtn.disabled = false;
     } finally {
       genBtn.disabled = false;
-      genBtn.innerText = 'Generate Motion';
+      upgBtn.disabled = !lastCode;
+      genBtn.innerText = succeeded && !isUpgrade ? 'Done ✓ (Generate)' : 'Generate Motion';
+      upgBtn.innerText = succeeded && isUpgrade ? '3D VFX Applied ✓' : '3D VFX Pass';
+      if (succeeded) {
+        setTimeout(function() {
+          genBtn.innerText = 'Generate Motion';
+          upgBtn.innerText = '3D VFX Pass';
+        }, 3000);
+      }
     }
   }
 
