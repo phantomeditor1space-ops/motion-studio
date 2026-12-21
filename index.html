@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MotionStudio Pro V2</title>
+<title>MotionStudio Pro V3</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
-  body { background: #090B10; color: #F8FAFC; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
+  body { background: #080A0F; color: #F8FAFC; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
   .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .header h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
-  .badge-v2 { font-size: 10px; background: linear-gradient(135deg, #3B82F6, #8B5CF6); padding: 2px 6px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
+  .badge-v3 { font-size: 10px; background: linear-gradient(135deg, #06B6D4, #8B5CF6); padding: 2px 6px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
   .header-controls { display: flex; gap: 6px; align-items: center; }
   select, input, textarea, button { border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #131722; color: #F8FAFC; font-size: 13px; }
-  select { padding: 8px 10px; max-width: 168px; }
+  select { padding: 8px 10px; max-width: 172px; }
   .btn-icon { padding: 8px 12px; font-weight: 600; cursor: pointer; }
   .panel { background: #10141D; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -23,7 +23,7 @@
   .btn-primary { flex: 1; padding: 12px; background: linear-gradient(135deg, #3B82F6, #6366F1); border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
   .btn-upgrade { padding: 12px 14px; background: linear-gradient(135deg, #7C3AED, #EC4899); border: none; font-weight: 700; font-size: 13px; cursor: pointer; color: #FFF; }
   .btn-primary:disabled, .btn-upgrade:disabled, .btn-icon:disabled { opacity: 0.45; cursor: not-allowed; }
-  .stage-wrap { width: 100%; aspect-ratio: 9/16; max-height: 62vh; background: #06080C; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative; }
+  .stage-wrap { width: 100%; aspect-ratio: 9/16; max-height: 62vh; background: #05070A; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative; }
   iframe { width: 100%; height: 100%; border: none; display: block; }
   .toolbar { display: flex; gap: 8px; }
   .fs-controls { display: none; position: fixed; bottom: 16px; right: 16px; z-index: 9999; gap: 8px; }
@@ -40,12 +40,13 @@
 </head>
 <body>
 <div class="header">
-  <h1>MotionStudio<span class="badge-v2">V2 3D</span></h1>
+  <h1>MotionStudio<span class="badge-v3">V3 GSAP</span></h1>
   <div class="header-controls">
     <select id="modelSelect">
       <option value="gemini:gemini-3.8-flash">Gemini 3.8 Flash (Free)</option>
       <option value="openrouter:openrouter/free">OpenRouter Auto-Free ($0)</option>
-      <option value="openrouter:anthropic/claude-sonnet-4.6">Claude Sonnet 4.6 (Pro)</option>
+      <option value="openrouter:anthropic/claude-sonnet-4.6">Claude Sonnet 4.6 (~$0.06)</option>
+      <option value="openrouter:anthropic/claude-opus-5.5">Claude Opus 5.5 (~$0.08)</option>
     </select>
     <button class="btn-icon" id="keysBtn" type="button">Keys</button>
   </div>
@@ -53,12 +54,12 @@
 
 <div class="panel">
   <div class="presets">
-    <div class="preset active" data-style="SaaS UI Reveal">SaaS UI Reveal</div>
+    <div class="preset active" data-style="3.5s Hero Shot (Max Detail)">3.5s Hero Shot</div>
+    <div class="preset" data-style="SaaS UI Reveal">SaaS UI Reveal</div>
     <div class="preset" data-style="Bold Kinetic Text">Kinetic Text</div>
-    <div class="preset" data-style="Animated Data & Charts">Data & Charts</div>
     <div class="preset" data-style="3-Act Commercial">3-Act Commercial</div>
   </div>
-  <textarea id="promptInput" placeholder="Describe your 3D motion graphics scene..."></textarea>
+  <textarea id="promptInput" placeholder="Describe your After Effects-style motion shot..."></textarea>
   <div class="actions">
     <button class="btn-primary" id="genBtn" type="button">Generate Motion</button>
     <button class="btn-upgrade" id="upgBtn" type="button" disabled>3D VFX Pass</button>
@@ -80,14 +81,14 @@
     <h3>API Keys (Stored Locally)</h3>
     <label>Google AI Studio Key (Free Gemini)</label>
     <input type="password" id="geminiKeyInput" placeholder="AIza...">
-    <label>OpenRouter Key (Auto-Free & Claude)</label>
+    <label>OpenRouter Key (Auto-Free, Sonnet & Opus)</label>
     <input type="password" id="orKeyInput" placeholder="sk-or-...">
     <button class="btn-primary" id="saveKeysBtn" type="button" style="width:100%">Save Keys</button>
   </div>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  let selectedStyle = 'SaaS UI Reveal';
+  let selectedStyle = '3.5s Hero Shot (Max Detail)';
   let lastCode = '';
 
   const gemInput = document.getElementById('geminiKeyInput');
@@ -153,28 +154,36 @@ document.addEventListener('DOMContentLoaded', function() {
 
     genBtn.disabled = true;
     upgBtn.disabled = true;
-    genBtn.innerText = isUpgrade ? 'Applying 3D VFX Pass...' : 'Directing 3D Scene...';
+    genBtn.innerText = isUpgrade ? 'Applying 3D VFX Pass...' : 'Directing GSAP Physics...';
+
+    const gsapCdn = ['https://cdnjs', 'cloudflare', 'com/ajax/libs/gsap/3.12.5/gsap.min.js'].join('.');
+    const isHero = selectedStyle.indexOf('3.5s') !== -1;
+
+    const durationRule = isHero
+      ? 'DURATION & FOCUS (3.5s HERO SHOT): Build ONE ultra-detailed 3.5-second hero shot with maximum SVG intricacy, custom multi-layer neon/glass reflections, floating light particles, and a slow cinematic camera drift after impact.'
+      : 'DURATION & NO-OVERLAP TIMELINE (9.5s 3-ACT): Isolate Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully clear (autoAlpha: 0, scale: 0.94) 0.2s BEFORE the next Act enters.';
 
     const rules = [
-      'You are a Principal After Effects & Cinema 4D Motion Director building a self-contained HTML/CSS/SVG 9.5s 60FPS 9:16 commercial.',
-      'MULTI-PLANE 3D RIG: Wrap the stage in perspective: 1200px; transform-style: preserve-3d. Separate 3 Z-planes: Background grid/orbs (translateZ(-100px)), Midground UI cards (translateZ(0px)), and Floating badges/cursor (translateZ(45px)) so camera tilts and zooms create true 3D parallax depth.',
-      'STRICT NO-OVERLAP TIMELINE: Isolate Act 1 (0.0s-2.6s), Act 2 (2.6s-5.8s), and Act 3 (5.8s-9.5s) in separate full-stage containers. Each Act MUST fully exit (opacity: 0; scale: 0.94; visibility: hidden) 0.2s BEFORE the next Act enters.',
-      'SEQUENTIAL 1-2-3-4 CASCADE & OVERSHOOT: Never animate multiple items together. Stagger every row, card, badge, and sparkline strictly in 1 -> 2 -> 3 -> 4 order (0.14s delay steps) using multi-stop spring overshoot keyframes (0% -> 72% overshoot -> 100% settle) with cubic-bezier(0.16, 1, 0.3, 1).',
-      'EXACT POINTER TIP LOCK: Place the SVG cursor INSIDE the target pill/button (position: relative) at left: 50%; top: 50% with transform: translate(-3px, -3px) so the arrow tip hits dead-center, presses scale(0.92) + ripple ring, and exits before Act 2.',
-      'AGENCY LIGHTING & SPECULAR BEAMS: Add 1px top-edge specular rim highlights, animated conic-gradient border beams on hero cards, and a diagonal glass light sweep. Keep all content inside an 82vw safe stage. GPU-only (transform, opacity, clip-path; NO backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.'
+      'You are a Principal After Effects Motion Director building a self-contained HTML/CSS/SVG/GSAP 60FPS 9:16 commercial.',
+      'MANDATORY GSAP 3 PHYSICS ENGINE: Include <script src="' + gsapCdn + '"></script> in <head> and choreograph ALL motion on a master const tl = gsap.timeline() using expo.out, power4.out, and back.out(1.7) velocity curves with overlapping offsets ("-=0.22").',
+      'DIRECTIONAL SVG MOTION BLUR: Define an SVG <filter id="mblur"><feGaussianBlur id="mblurNode" in="SourceGraphic" stdDeviation="0 0"/></filter> and animate #mblurNode attr: { stdDeviation: "14 0" } (or "0 14") during rapid GSAP whip-ins, snapping to "0 0" on impact for authentic After Effects speed-blur.',
+      'MULTI-PLANE 3D CAMERA RIG: Wrap the stage in perspective: 1200px; transform-style: preserve-3d with 3 Z-planes: Background grid/orbs (z: -100), Midground hero cards (z: 0), and Floating badges/cursor (z: 45).',
+      durationRule,
+      'SEQUENTIAL 1-2-3-4 CASCADE & EXACT POINTER: Stagger multi-item groups strictly in 1 -> 2 -> 3 -> 4 order (stagger: 0.12). Place any SVG cursor inside its target button/pill at left: 50%; top: 50% with x: -3, y: -3 so the tip lands dead-center.',
+      'SAFE STAGE & GPU LOCK: Keep all content centered inside an 82vw safe stage. Use ONLY GPU transforms/opacity/clip-path (NO CSS backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.'
     ];
     const systemDirector = rules.join('\n');
 
     const upgradeRules = [
-      'You are a Senior After Effects Finishing & 3D Compositing Artist performing a NON-DESTRUCTIVE 3D VFX upgrade on existing HTML/CSS/SVG motion graphics.',
-      'CRITICAL NON-DESTRUCTIVE LOCK: DO NOT delete, rewrite, or break any working Act 1, Act 2, or Act 3 HTML structure, text, or 0.0s-9.5s timing delays. Keep every existing scene intact.',
-      'ENHANCEMENTS TO LAYER ON TOP: (1) Wrap the scene in perspective: 1200px; transform-style: preserve-3d and add subtle 3D camera parallax tilt + Z-depth separation (translateZ(-80px) background drift, translateZ(35px) floating badges). (2) Add 1px top specular rim highlights, animated conic border glow beams, and a diagonal glass light-sheen sweep across cards. (3) Fix any stray/broken SVG stroke-dashoffset artifacts or unaligned cursor offsets while keeping 82vw safe stage and GPU-only CSS (NO backdrop-filter). Output ONLY raw HTML starting with <!DOCTYPE html>.'
+      'You are a Senior After Effects Finishing & 3D Compositing Artist performing a NON-DESTRUCTIVE 3D VFX upgrade on existing HTML/GSAP motion graphics.',
+      'CRITICAL NON-DESTRUCTIVE LOCK: DO NOT delete, rewrite, or break any working Act structure, text, or GSAP timeline sequence. Keep every existing scene intact.',
+      'ENHANCEMENTS TO LAYER ON TOP: (1) Deepen perspective: 1200px; transform-style: preserve-3d camera parallax and add continuous slow camera drift + floating ambient light orbs. (2) Add 1px top specular rim highlights, animated conic-gradient border beams, and a diagonal glass light-sheen sweep across cards. (3) Fix any stray SVG stroke artifacts or cursor alignment offsets while keeping 82vw safe bounds and NO CSS backdrop-filter. Output ONLY raw HTML starting with <!DOCTYPE html>.'
     ];
 
     const activeSystem = isUpgrade ? upgradeRules.join('\n') : systemDirector;
     const userPrompt = isUpgrade
-      ? 'Apply the non-destructive 3D VFX & lighting finishing pass to this working animation without breaking any Act:\n\n' + lastCode
-      : 'Style: ' + selectedStyle + '\nScene Idea: ' + idea;
+      ? 'Apply the non-destructive 3D VFX & optical lighting finishing pass to this working GSAP animation without breaking any scene:\n\n' + lastCode
+      : 'Preset: ' + selectedStyle + '\nScene Idea: ' + idea;
 
     try {
       let html = '';
